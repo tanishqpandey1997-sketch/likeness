@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Likeness",
+  "version": "0.3.0",
+  "description": "Learns your design taste from sites you love and hate, then shows where the page you are building stops looking like you.",
+  "minimum_chrome_version": "111",
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],
+  "action": { "default_popup": "popup.html", "default_title": "Likeness" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

@@ -1,0 +1,16 @@
+.face { display: block; background: var(--tile); width: 100%; height: 100%; border-radius: inherit; }
+.face * { transition: fill .5s, opacity .35s, x .5s cubic-bezier(.3,1,.4,1), y .5s cubic-bezier(.3,1,.4,1), width .5s cubic-bezier(.3,1,.4,1), height .5s cubic-bezier(.3,1,.4,1), rx .5s cubic-bezier(.3,1,.4,1), r .5s cubic-bezier(.3,1,.4,1), cx .5s, transform .5s cubic-bezier(.3,1,.4,1); }
+.face .tile { fill: var(--tile); } .face .man { transform: scale(var(--zoom)); transform-origin: 120px 280px; }
+.face .body { fill: var(--body); } .face .head, .face .neck { fill: var(--skin); } .face .hair { fill: var(--hair); } .face .ink { fill: #181d27; } .face .white { fill: #fff; stroke: #181d27; stroke-width: 2.5; }
+.face .shade { fill: #181d27; opacity: var(--sh); } .face .neck + .body + .shade { opacity: calc(var(--sh) + .08); }
+.face .nose { fill: none; stroke: #181d27; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; } .face .mouth { fill: var(--lip); } .face .caps { stroke: #0099ff; stroke-width: 4; }
+.face .eyes { transform-origin: 120px 128px; animation: face-blink 6s infinite; }
+@keyframes face-blink { 0%, 95.5%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.06); } }
+.face .pin circle { fill: #0069e0; stroke: #fff; stroke-width: 3; } .face .pin text { fill: #fff; font: 600 17px/1 inherit; font-family: inherit; }
+.face .pin.on circle { fill: #181d27; }
+/* still learning: an unfinished drawing that gains a feature with every site */
+.face.sketch .tile { fill: var(--sketch-tile, #dcefff); } .face.sketch .body, .face.sketch .neck, .face.sketch .head { fill: var(--sketch-tile, #dcefff); stroke: #0069e0; stroke-width: 2.5; stroke-dasharray: 5 6; }
+.face.sketch .hair, .face.sketch .shade { fill: none; opacity: 0; } .face.sketch .nose, .face.sketch .mouth, .face.sketch .caps, .face.sketch .ink, .face.sketch .eyes { opacity: 0 !important; }
+.face.sketch[data-known="1"] .eyes, .face.sketch[data-known="2"] .eyes, .face.sketch[data-known="1"] .eyes .ink, .face.sketch[data-known="2"] .ink { opacity: 1 !important; } .face.sketch[data-known="2"] .mouth { opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) { .face *, .face .eyes { transition: none; animation: none; } }
+.face.sketch { background: var(--sketch-tile, #dcefff); }

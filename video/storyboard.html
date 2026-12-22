@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Likeness video storyboard</title>
+<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../face.css"><link rel="stylesheet" href="../panel.css">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#fff;color:#0a0d12;font:400 17px/1.45 Geist;letter-spacing:-.01em}
+.board{width:1920px;padding:64px}h1{font-size:48px;font-weight:500;letter-spacing:-.03em}.sub{color:#535862;font-size:20px;margin:8px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:48px 28px}
+.f{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;container-type:inline-size;background:var(--g)}
+.hl{position:absolute;left:0;right:0;top:7cqw;text-align:center;font-size:5.6cqw;font-weight:500;letter-spacing:-.035em;line-height:1.1}
+.t{color:#535862;font-size:15px;margin-top:14px}.b{font-size:21px;font-weight:600;margin:2px 0 6px}.d{color:#3b3d41}.tr{color:#0069e0;margin-top:8px}
+.face *{animation:none!important;transition:none!important}
+.fc{position:absolute;width:21cqw;aspect-ratio:240/280;border-radius:2.4cqw;overflow:hidden;transform:translateX(-50%);top:20cqw}
+.fc.big{width:26cqw;top:18.5cqw}.lb{position:absolute;top:46.5cqw;width:21cqw;transform:translateX(-50%);text-align:center;font-size:2.4cqw;font-weight:500}
+.pg{position:absolute;background:#fff;overflow:hidden;font-size:var(--k);padding:1.6em 2em;box-shadow:0 1em 3em rgba(4,69,144,.12);border-radius:1.2em}
+.pg .n{display:flex;gap:1em;font-size:.8em}.pg .n b{margin-right:auto}.pg h3{font:500 3.6em/1.02 var(--hf,Geist);letter-spacing:-.03em;margin:.65em 0 .4em}.pg .bt{display:inline-block;background:var(--c);color:#fff;padding:.7em 1.5em;border-radius:var(--rb);font-weight:600}
+.pg .row{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-top:1.8em}.pg .row i{height:9em;border-radius:var(--rc);background:var(--ct)}
+.gen{--c:#8a4fe0;--ct:#eee4ff;--rb:9em;--rc:2em}.you{--c:#b8480a;--ct:#ffe0cf;--rb:0;--rc:0;--hf:Charter,Georgia,serif}
+.mid{--c:#b8480a;--ct:#ffe0cf;--rb:0;--rc:0}
+.no{position:absolute;width:2em;height:2em;border-radius:50%;background:#0069e0;color:#fff;border:.2em solid #fff;display:grid;place-items:center;font-size:1.5cqw;font-weight:600;line-height:1}
+.mini{position:absolute;width:23cqw;border-radius:1.4cqw;overflow:hidden;box-shadow:0 1cqw 3cqw rgba(4,69,144,.14)}
+.heart{position:absolute;width:5cqw;height:5cqw;border-radius:50%;background:#0069e0;padding:1.25cqw}.heart svg{fill:#fff;display:block}
+</style></head><body><div class="board"><h1>Likeness, product video</h1><p class="sub">About 26 seconds, widescreen. No voice: short lines on screen, with music and soft sounds added at the end. Blue text says how each shot turns into the next.</p><div class="grid" id="g"></div></div>
+<script src="../engine.js"></script><script src="../face.js"></script><script src="../samples.js"></script>
+<script>
+const YOU={headType:'serif',headWeight:'medium',corners:'sharp',button:'square',align:'left',hue:'orange',colour:'lots',headSize:'big'},PG={...YOU,headType:'sans',corners:'round',button:'pill',hue:'purple'};
+const PINS=[['headType',1],['corners',2],['button',3],['hue',4]].map(([id,no])=>({id,no})),S=LikenessSamples;
+const face=(b,x,cls='',o={})=>{const d=document.createElement('div');d.className='fc '+cls;d.style.left=x+'%';d.append(LikenessFace.create(b,o));return d};
+const H=s=>{const t=document.createElement('template');t.innerHTML=s;return[...t.content.children]};
+const hl=t=>H(`<div class="hl">${t}</div>`),page=(c,css)=>H(`<div class="pg ${c}" style="${css}"><div class="n"><b>Kiln &amp; Co</b><span>Shop</span><span>Visit</span></div><h3>Slow objects<br>for quiet rooms</h3><span class="bt">See the collection</span><div class="row"><i></i><i></i><i></i></div></div>`);
+const lab=(t,x)=>H(`<div class="lb" style="left:${x}%">${t}</div>`);
+const heat=S.list[6],loved=[{...heat,t:'Clay\nand fire',b:'#fff6f0',c:'#ffd9c2',a:'#c2500f'},heat,{...heat,t:'Sunday\npaper',b:'#fff',c:'#f0ebe6',a:'#c2500f',w:400}];
+const mini=(d,x,y)=>{const m=document.createElement('div');m.className='mini';m.style.cssText=`left:${x}%;top:${y}cqw`;m.append(S.draw(d));return m};
+const heart=(x,y)=>H(`<div class="heart" style="left:${x}%;top:${y}cqw"><svg viewBox="0 0 20 20"><path d="M10 16.500S3 12.400 3 7.600A3.600 3.600 0 0 1 10 6a3.600 3.600 0 0 1 7 1.600c0 4.800-7 8.900-7 8.900Z"/></svg></div>`);
+const A='var(--color-sky-tint)',V='var(--gradient-violet-gradient)',Q='var(--gradient-aqua-gradient)',P='var(--gradient-peach-gradient)';
+const shots=[
+['0 to 3s',V,()=>[...hl('This page looks fine.'),...page('gen','--k:1.55cqw;left:22%;top:19cqw;width:56%;height:44cqw')],'A nice, ordinary page','A clean page with round corners, a pill button and purple. The camera moves in slowly.','The page folds up. Its corners become a head and its button becomes a mouth.'],
+['3 to 6s',V,()=>[...hl('But does it look like you?'),face(PG,50,'big')],'The page gets a face','Every part of the page lands as a part of the face. It blinks and looks at you.','The face fades to a dotted outline, ready for yours.'],
+['6 to 10.5s',Q,()=>[...hl('Show it what you love.'),mini(loved[0],9,19),mini(loved[1],9,39),...heart(29,32),face(YOU,66,'big',{known:2})],'Teach it your taste','Three sites you love slide in. Each heart draws another part of your face.','The last heart fills in the drawing with colour.'],
+['10.5 to 13s',P,()=>[...hl('This is your taste.'),face(YOU,50,'big')],'Your face','Sharp corners, square mouth, orange shirt. It sits still in the middle for a moment.','Your face slides left and the page\'s face comes in beside it.'],
+['13 to 16.5s',A,()=>[...hl('See what doesn\'t match.'),face(YOU,36),face(PG,64,'',{pins:PINS}),...lab('You',36),...lab('This page',64)],'Side by side','Four numbers pop onto the parts that are different.','The numbers fly off the face and land on the page itself.'],
+['16.5 to 20.5s',A,()=>[...hl('Fix it, one by one.'),...page('mid','--k:1.25cqw;left:6%;top:20cqw;width:54%;height:32cqw'),face({...YOU,headType:'sans'},80,'',{pins:PINS.slice(0,1)}),...H('<div class="no" style="left:33%;top:25cqw">1</div>')],'The page changes','Purple turns orange, corners go sharp, the button goes square, the headline changes. The face changes with it.','The fixed page shrinks away and your face comes back.'],
+['20.5 to 22.5s',P,()=>[...hl('Now it looks like you.'),face(YOU,45.5,'big'),face(YOU,54.5,'big')],'Same face','The two faces slide together and become one.','The one face shrinks and becomes the Likeness logo.'],
+['22.5 to 26s','#ebf5ff',()=>H(`<div style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center"><div style="display:flex;align-items:center;gap:2.4cqw;font-size:9cqw;font-weight:600;letter-spacing:-.04em;line-height:1"><img src="../icons/icon.svg" style="width:10cqw">Likeness</div><p style="font-size:3cqw;margin-top:4cqw;color:#535862">Free for Chrome</p><p style="font-size:3cqw;font-weight:500;color:#0069e0">likeness-extension.vercel.app</p></div>`),'The end','Logo, "Free for Chrome" and your link. It holds long enough to read.','End.']];
+shots.forEach(([t,g,make,b,d,tr],i)=>{const c=document.createElement('div');c.innerHTML=`<div class="f" style="--g:${g}"></div><p class="t">${i+1}. ${t}</p><p class="b">${b}</p><p class="d">${d}</p><p class="tr">Next: ${tr}</p>`;c.firstChild.append(...make());document.querySelector('#g').append(c)});
+</script></body></html>

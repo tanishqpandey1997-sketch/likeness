@@ -1,0 +1,13 @@
+{
+  "name": "likeness",
+  "version": "0.3.0",
+  "description": "Learns your design taste from sites you love, then shows where a page stops looking like you. Chrome extension, terminal command and MCP server.",
+  "bin": { "likeness": "cli/likeness.mjs" },
+  "files": ["cli", "engine.js", "marks.js", "skills"],
+  "scripts": { "test": "node --test cli/test/*.test.mjs" },
+  "engines": { "node": ">=22" },
+  "license": "MIT",
+  "homepage": "https://likeness-extension.vercel.app",
+  "repository": "github:tanishqpandey1997-sketch/likeness",
+  "keywords": ["design", "taste", "chrome-extension", "mcp", "cli", "ai"]
+}

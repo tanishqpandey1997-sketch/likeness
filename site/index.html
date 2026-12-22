@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Likeness: does this look like you?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A Chrome extension that draws your design taste as a portrait, then shows where the page you're building stops looking like you.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="face.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#try">Skip to the demo</a>
+<header class="nav wrap">
+  <a class="logo" href="#top"><img src="icon.svg" alt="" width="32" height="32">Likeness</a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#try">Try it</a><a class="btn small" href="#install">Install</a></nav>
+</header>
+<main id="top">
+<section class="hero wrap">
+  <h1>Does this look like you?</h1>
+  <p class="lead">Likeness learns your design taste, then shows you where a page stops looking like you.</p>
+  <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a><a class="btn soft" href="#try">Draw my portrait</a></p>
+</section>
+
+<section class="wrap stage" aria-label="Live example" data-likeness="skip">
+  <div class="browser">
+    <div class="site" id="mock">
+      <div class="m-nav"><b>Kiln &amp; Co</b><span>Shop</span><span>Studio</span><span>Visit</span></div>
+      <div class="m-hero"><p class="m-h">Slow objects for quiet rooms</p><p class="m-p">Bowls, cups and vases, thrown by hand in small batches.</p><span class="m-btn">See the collection</span></div>
+      <div class="m-row"><div><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M28 40h64c0 26-14 38-32 38S28 66 28 40Z"/></svg></div><div><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M52 12h16v18c14 6 20 18 20 28 0 14-12 20-28 20S32 72 32 58c0-10 6-22 20-28Z"/></svg></div><div><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M38 26h40v8h8a12 12 0 0 1 0 28h-9c-3 10-9 16-19 16-14 0-20-14-20-52Zm40 16v12h6a6 6 0 0 0 0-12Z"/></svg></div></div>
+    </div>
+    <div class="controls" id="controls" role="group" aria-label="Change the example page"></div>
+  </div>
+  <div class="live" id="live"></div>
+</section>
+
+<section id="how" class="wrap sec">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><div class="tile t-aqua" id="s1" aria-hidden="true"></div><h3>Teach it your taste</h3><p>Say yes to sites you love and no to the ones you don't.</p></li>
+    <li><div class="tile t-violet" id="s2" aria-hidden="true"></div><h3>Check any page</h3><p>You get a face and the page gets a face. If they match, it looks like you.</p></li>
+    <li><div class="tile t-peach" aria-hidden="true"><div class="fix"><p>Set button corners to 0px.</p><p>Set box corners to 0px.</p><p>Swap the purple for orange.</p></div></div><h3>Fix what's off</h3><p>See the exact spots, or copy every fix for your AI tool.</p></li>
+  </ol>
+</section>
+
+<section id="parts" class="wrap sec">
+  <h2>Every page has a face</h2>
+  <p class="sub">Each feature is one design choice. Press one to change it.</p>
+  <div class="anatomy" data-likeness="skip"><div class="col" id="pa"></div><div class="big-face" id="bigface"></div><div class="col" id="pb"></div></div>
+</section>
+
+<section id="try" class="wrap sec">
+  <h2>Now draw yours</h2>
+  <p class="sub">Love 3 designs, turn down 2, then let it check this page.</p>
+  <div class="bench" data-likeness="skip"><div id="deck"></div><div id="result" aria-live="polite"></div></div>
+</section>
+
+<section class="wrap sec proof">
+  <h2>One draft, two answers</h2>
+  <p class="sub">We taught it 8 real sites, then showed it two versions of one page.</p>
+  <div class="pair">
+    <figure><img src="img/green.jpg" width="1600" height="1000" loading="lazy" alt="First draft: a dark page with a green headline and button, outlined by Likeness."><figcaption><b>Mostly you</b>First draft. It caught the green.</figcaption></figure>
+    <figure><img src="img/final.jpg" width="1600" height="1000" loading="lazy" alt="Final version: the same page with a white and amber headline, with no marks."><figcaption><b>This looks like you</b>Final version. All 4 habits match.</figcaption></figure>
+  </div>
+  <p class="dim">It finds clear habits. It can't predict whether you'll love a site.</p>
+</section>
+
+<section id="install" class="wrap sec inst">
+  <h2>Install it in a minute</h2>
+  <ol><li><b>Download and unzip</b>You'll get a folder called likeness.</li><li><b>Open chrome://extensions</b>Turn on Developer mode, top right.</li><li><b>Press Load unpacked</b>Choose the folder, then pin Likeness to your toolbar.</li></ol>
+  <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a></p>
+</section>
+</main>
+<footer>
+  <div class="wrap f-top">
+    <div class="f-brand"><a class="logo" href="#top"><img src="icon.svg" alt="" width="32" height="32">Likeness</a><p>A Chrome extension that knows what looks like you.</p></div>
+    <nav aria-label="Footer">
+      <div><h2>Explore</h2><a href="#how">How it works</a><a href="#parts">The faces</a><a href="#try">Draw yours</a></div>
+      <div><h2>Get it</h2><a href="likeness.zip" download>Download</a><a href="#install">Install steps</a><a href="https://github.com/tanishqpandey1997-sketch/likeness">GitHub</a></div>
+      <div><h2>Made by</h2><a href="https://www.tanisqpandey.studio">Tanisq Pandey</a></div>
+    </nav>
+  </div>
+  <p class="wrap f-end"><span>Free, version 0.3. Not in the Chrome Web Store yet.</span><span>No account. Your picks stay in your browser.</span></p>
+</footer>
+<script src="engine.js"></script><script src="marks.js"></script><script src="face.js"></script><script src="panel.js"></script><script src="samples.js"></script><script src="demo.js"></script>
+</body>
+</html>

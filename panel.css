@@ -1,0 +1,17 @@
+/* Shared by the popup and the landing page */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.duo figure { margin: 0; } .duo .pic { aspect-ratio: 1/1.08; border-radius: var(--radius-2xl); overflow: hidden; }
+.duo figcaption { text-align: center; font: 500 14px/20px var(--font-geist); color: var(--color-graphite); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo .same .pic { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-iris-blue); }
+.issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.issue { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; width: 100%; padding: 12px 14px 12px 12px; text-align: left; font: 500 14px/20px var(--font-geist); color: var(--color-ink); background: #fff; border: 0; border-radius: var(--radius-2xl); }
+button.issue { cursor: pointer; } button.issue:hover { box-shadow: var(--shadow-lg); }
+.issue .n { width: 24px; height: 24px; border-radius: 99px; background: var(--color-iris-blue); color: #fff; font-weight: 600; line-height: 24px; text-align: center; font-size: 14px; }
+.issue b { display: block; font-weight: 600; line-height: 24px; } .issue span span { display: block; color: var(--color-ink); } .issue small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--color-graphite); margin-top: 2px; }
+.issue .see { align-self: center; color: var(--color-iris-blue); font-weight: 600; font-size: 13px; }
+.mini-site { aspect-ratio: 4/3; container-type: inline-size; overflow: hidden; background: var(--b); color: var(--i); padding: 7%; display: flex; flex-direction: column; text-align: var(--al); align-items: var(--it); }
+.mini-site b::before, .mini-site u::before { content: attr(data-t); }
+.mini-site b { font: var(--w) var(--z)/1 var(--f); letter-spacing: -.02em; white-space: pre-line; }
+.mini-site u { height: 9cqw; padding: 0 4.4cqw; margin-top: 4cqw; background: var(--a); color: var(--ai); border-radius: var(--rb); font: 600 4cqw/9cqw var(--f); text-decoration: none; }
+.mini-site s { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; margin-top: auto; width: 100%; height: 15cqw; flex: none; }
+.mini-site s::before, .mini-site s::after { content: ""; background: var(--c); border-radius: var(--rc); box-shadow: var(--sh); }
