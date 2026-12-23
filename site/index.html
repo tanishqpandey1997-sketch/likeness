@@ -20,6 +20,7 @@
   <h1>Does this look like you?</h1>
   <p class="lead">Likeness learns your design taste, then shows you where a page stops looking like you.</p>
   <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a><a class="btn soft" href="#try">Draw my portrait</a></p>
+  <p class="also">Also works in <a href="#install" data-way="w-term">your terminal</a> and <a href="#install" data-way="w-ai">Claude and GPT</a></p>
 </section>
 
 <section class="wrap stage" aria-label="Live example" data-likeness="skip">
@@ -71,8 +72,22 @@
 
 <section id="install" class="wrap sec inst">
   <h2>Install it in a minute</h2>
-  <ol><li><b>Download and unzip</b>You'll get a folder called likeness.</li><li><b>Open chrome://extensions</b>Turn on Developer mode, top right.</li><li><b>Press Load unpacked</b>Choose the folder, then pin Likeness to your toolbar.</li></ol>
-  <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a></p>
+  <div class="ways" id="ways" data-likeness="skip">
+    <div class="tabs" role="tablist" aria-label="Where to install"><button type="button" role="tab" id="w-chrome" aria-controls="p-chrome">Chrome</button><button type="button" role="tab" id="w-term" aria-controls="p-term">Terminal</button><button type="button" role="tab" id="w-ai" aria-controls="p-ai">Claude and GPT</button></div>
+    <div role="tabpanel" id="p-chrome" aria-labelledby="w-chrome">
+      <ol><li><b>Download and unzip</b>You'll get a folder called likeness.</li><li><b>Open chrome://extensions</b>Turn on Developer mode, top right.</li><li><b>Press Load unpacked</b>Choose the folder, then pin Likeness to your toolbar.</li></ol>
+      <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a></p>
+    </div>
+    <div role="tabpanel" id="p-term" aria-labelledby="w-term" hidden>
+      <ol><li><b>Install it</b><div class="cmd"><code>npm install -g github:tanishqpandey1997-sketch/likeness</code><button type="button" aria-label="Copy the install command">Copy</button></div></li><li><b>Teach it 3 sites you love</b><div class="cmd"><code>likeness love https://stripe.com</code><button type="button" aria-label="Copy the teach command">Copy</button></div></li><li><b>Check any page</b><div class="cmd"><code>likeness check localhost:3000</code><button type="button" aria-label="Copy the check command">Copy</button></div></li></ol>
+      <p class="need">You need Node 22 or newer, and Chrome.</p>
+    </div>
+    <div role="tabpanel" id="p-ai" aria-labelledby="w-ai" hidden>
+      <ol><li><b>Claude Code</b><div class="cmd"><code>claude mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Claude Code command">Copy</button></div></li><li><b>Codex, by OpenAI</b><div class="cmd"><code>codex mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Codex command">Copy</button></div></li><li><b>ChatGPT</b><div class="cmd"><code>likeness brief</code><button type="button" aria-label="Copy the ChatGPT command">Copy</button></div>Paste the result into your chat.</li></ol>
+      <p class="need">Teach it your taste in the terminal first. Then ask: "Make me a landing page in my taste, and check it with Likeness."</p>
+    </div>
+    <p class="sr" id="copied" role="status"></p>
+  </div>
 </section>
 </main>
 <footer>
@@ -80,12 +95,12 @@
     <div class="f-brand"><a class="logo" href="#top"><img src="icon.svg" alt="" width="32" height="32">Likeness</a><p>A Chrome extension that knows what looks like you.</p></div>
     <nav aria-label="Footer">
       <div><h2>Explore</h2><a href="#how">How it works</a><a href="#parts">The faces</a><a href="#try">Draw yours</a></div>
-      <div><h2>Get it</h2><a href="likeness.zip" download>Download</a><a href="#install">Install steps</a><a href="https://github.com/tanishqpandey1997-sketch/likeness">GitHub</a></div>
+      <div><h2>Get it</h2><a href="likeness.zip" download>Download</a><a href="#install" data-way="w-term">Terminal</a><a href="#install" data-way="w-ai">Claude and GPT</a><a href="https://github.com/tanishqpandey1997-sketch/likeness">GitHub</a></div>
       <div><h2>Made by</h2><a href="https://www.tanisqpandey.studio">Tanisq Pandey</a></div>
     </nav>
   </div>
   <p class="wrap f-end"><span>Free, version 0.3. Not in the Chrome Web Store yet.</span><span>No account. Your picks stay in your browser.</span></p>
 </footer>
-<script src="film.js"></script><script src="engine.js"></script><script src="marks.js"></script><script src="face.js"></script><script src="panel.js"></script><script src="samples.js"></script><script src="demo.js"></script>
+<script src="film.js"></script><script src="install.js"></script><script src="engine.js"></script><script src="marks.js"></script><script src="face.js"></script><script src="panel.js"></script><script src="samples.js"></script><script src="demo.js"></script>
 </body>
 </html>
