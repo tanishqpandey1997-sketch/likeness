@@ -1,5 +1,5 @@
 """Music and sound effects for the Likeness film, made from nothing but numpy. No samples, no licences.
-   python3 sound.py events.json out.wav   (events.json is window.EVENTS from film3d.html, so sounds follow the picture)"""
+   python3 sound.py events.json out.wav [voice folder from voice.py]   (events.json is window.EVENTS from film3d.html, so sounds follow the picture)"""
 import json, sys, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -90,6 +90,14 @@ def loud(x):                                        # ITU loudness: K-weighting 
     from scipy.signal import lfilter
     y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x, axis=0); y = lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], y, axis=0); w, h = int(.4 * SR), int(.1 * SR); z = np.array([(y[i:i + w] ** 2).mean(0).sum() for i in range(0, len(y) - w, h)]); l = -.691 + 10 * np.log10(z + 1e-12); z = z[l > -70]; g = -.691 + 10 * np.log10(z.mean()) - 10; return -.691 + 10 * np.log10(z[-.691 + 10 * np.log10(z) > g].mean())
 mix *= 10 ** ((-15 - loud(mix)) / 20); lim = 10 ** (-2 / 20)
+if len(sys.argv) > 3:                               # the voice sits on top, and the music steps back while it speaks
+    from scipy.ndimage import uniform_filter1d
+    vo, talk = np.zeros((N, 2)), np.zeros(N)
+    for i, l in enumerate(json.load(open(f'{sys.argv[3]}/lines.json'))):
+        x = filt(wavfile.read(f'{sys.argv[3]}/{i}.wav')[1].astype(float), 'high', 85); x += .25 * filt(x, 'high', 3500, 1); e = np.sqrt(uniform_filter1d(x ** 2, 960)); x *= (np.maximum(e, .02) / .1) ** -.35
+        x *= 10 ** ((-15.5 - loud(np.column_stack([x, x]))) / 20); k = int(l['t'] * SR); vo[k:k + len(x)] += x[:, None]; talk[max(0, k - int(.12 * SR)):k + len(x) + int(.1 * SR)] = 1
+    talk = uniform_filter1d(talk, int(.28 * SR)); echo = np.column_stack([fftconvolve(vo[:, c], ir[:, c])[:N] for c in (0, 1)]); bed = mix * (10 ** ((-1.5 - 9.5 * talk) / 20))[:, None]
+    on = talk > .99; print(f'voice over music while speaking: {20 * np.log10(vo[on].std() / bed[on].std()):.1f} dB'); mix = bed + vo + echo * .05
 pk = np.abs(mix).max(1); need = np.minimum(1, lim / np.maximum(pk, 1e-9)); from scipy.ndimage import minimum_filter1d, uniform_filter1d
 mix *= uniform_filter1d(minimum_filter1d(need, 481), 241)[:, None]
 wavfile.write(sys.argv[2], SR, (mix * 32767).astype(np.int16))

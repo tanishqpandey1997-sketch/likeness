@@ -4,9 +4,9 @@
 
 Use it as a Chrome extension, in your terminal, or inside AI tools like Claude and Codex. No account and no AI key.
 
-[![Your face and the page's face, with the four differences numbered](video/poster-3d.jpg)](video/likeness-3d-1080p.mp4)
+[![Your face and the page's face, with the four differences numbered](video/poster-3d.jpg)](video/likeness-3d-voice-1080p.mp4)
 
-[Watch the film](video/likeness-3d-1080p.mp4) · [Try it in your browser](https://likeness-extension.vercel.app)
+[Watch the film](video/likeness-3d-voice-1080p.mp4) · [Try it in your browser](https://likeness-extension.vercel.app)
 
 ## In Chrome
 1. Download this repo (Code, then Download ZIP) and unzip it.
@@ -77,7 +77,7 @@ Other tools that support MCP can run the same command: `npx -y github:tanishqpan
 The extension keeps everything in your browser and reads a page only when you press a button. The terminal command keeps your taste in `~/.likeness/taste.json` and opens pages in a hidden Chrome with an empty profile, so it isn't signed in anywhere. If you connect it to an AI tool, that tool sees your taste and the results.
 
 ## Files
-`engine.js` reads, learns and compares. `face.js` draws portraits. `panel.js` is the shared result view. `marks.js` draws on the page. `popup.*` is the extension window. `cli/` is the terminal command and MCP server, `skills/` the AI skill, `video/` the product film: `film3d.html` draws it with three.js (MIT) and `sound.py` makes the music and effects from code. `site/` is the landing page and `site/usability/` the usability test. Run `sh build.sh` after any change, to update the copies in `site/` and the download.
+`engine.js` reads, learns and compares. `face.js` draws portraits. `panel.js` is the shared result view. `marks.js` draws on the page. `popup.*` is the extension window. `cli/` is the terminal command and MCP server, `skills/` the AI skill, `video/` the product film: `film3d.html` draws it with three.js (MIT) and `sound.py` makes the music and effects from code. The voice is Kokoro (Apache 2.0), an AI voice, through `voice.py`. `site/` is the landing page and `site/usability/` the usability test. Run `sh build.sh` after any change, to update the copies in `site/` and the download.
 
 Run `npm test` to check the terminal command.
 
