@@ -3,6 +3,7 @@ node_modules/
 .pack/
 .vercel
 video/likeness-4k.mp4
+video/likeness-3d-4k.mp4
 video/__pycache__/
 video/render.mjs
 video/contact_sheet.py
