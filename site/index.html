@@ -38,8 +38,8 @@
 <section id="how" class="wrap sec">
   <h2>How it works</h2>
   <div class="film" data-likeness="skip">
-    <video id="film" src="film/likeness.mp4" poster="film/poster.jpg" width="1920" height="1080" preload="none" playsinline aria-label="Film about Likeness, 34 seconds, with voice and music"><track kind="captions" src="film/captions.vtt" srclang="en" label="English"></video>
-    <button type="button" id="play" aria-label="Play the film, 34 seconds, with sound"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8.5 5.6v12.8a.9.9 0 0 0 1.4.75l9.4-6.4a.9.9 0 0 0 0-1.5L9.9 4.85a.9.9 0 0 0-1.4.75Z" fill="currentColor"/></svg></button>
+    <video id="film" src="film/likeness.mp4" poster="film/poster.jpg" width="1920" height="1080" preload="none" playsinline aria-label="Film about Likeness, 38 seconds, with voice and music"><track kind="captions" src="film/captions.vtt" srclang="en" label="English"></video>
+    <button type="button" id="play" aria-label="Play the film, 38 seconds, with sound"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8.5 5.6v12.8a.9.9 0 0 0 1.4.75l9.4-6.4a.9.9 0 0 0 0-1.5L9.9 4.85a.9.9 0 0 0-1.4.75Z" fill="currentColor"/></svg></button>
   </div>
   <ol class="steps">
     <li><div class="tile t-aqua" id="s1" aria-hidden="true"></div><h3>Teach it your taste</h3><p>Say yes to sites you love and no to the ones you don't.</p></li>
@@ -60,14 +60,33 @@
   <div class="bench" data-likeness="skip"><div id="deck"></div><div id="result" aria-live="polite"></div></div>
 </section>
 
-<section class="wrap sec proof">
-  <h2>One draft, two answers</h2>
-  <p class="sub">We taught it 8 real sites, then showed it two versions of one page.</p>
+<section id="fix" class="wrap sec proof">
+  <h2>Fix it, then see the proof</h2>
+  <p class="sub">A real result: one example page, one example taste, one press.</p>
   <div class="pair">
-    <figure><img src="img/green.jpg" width="1600" height="1000" loading="lazy" alt="First draft: a dark page with a green headline and button, outlined by Likeness."><figcaption><b>Mostly you</b>First draft. It caught the green.</figcaption></figure>
-    <figure><img src="img/final.jpg" width="1600" height="1000" loading="lazy" alt="Final version: the same page with a white and amber headline, with no marks."><figcaption><b>This looks like you</b>Final version. All 4 habits match.</figcaption></figure>
+    <figure><img src="img/before.jpg" width="1440" height="900" loading="lazy" alt="The page before: heavy sans headline, purple pill button and round cards, each outlined and numbered by Likeness."><figcaption><b>Before: 0 of 5 habits match</b>Likeness marks what isn't you.</figcaption></figure>
+    <figure><img src="img/after.jpg" width="1440" height="900" loading="lazy" alt="The page after: light serif headline, square orange button and sharp cards, with no marks."><figcaption><b>After: 5 of 5 habits match</b>It wrote the CSS and measured the page again.</figcaption></figure>
   </div>
-  <p class="dim">We also pressed Fix on 10 well-known sites, using one strict test taste. Matching habits went from 59 to 94 of 110. It finds clear habits. It can't predict whether you'll love a site.</p>
+  <div class="score">
+    <p><b>59 <span>to</span> 94 of 110</b>Matching habits on 10 well-known sites, before and after Fix, with one strict test taste.</p>
+    <p class="dim">A fix stays only if it works and the text is still easy to read. It finds clear habits. It can't predict whether you'll love a site.</p>
+  </div>
+</section>
+
+<section id="file" class="wrap sec">
+  <h2>Give your taste to your AI</h2>
+  <p class="sub">Save it as one file. Your AI reads it before it designs.</p>
+  <div class="hand">
+    <div class="sheet" data-likeness="skip" role="img" aria-label="A DESIGN.md file with four habits: serif headlines, sharp corners, square buttons and orange.">
+      <div aria-hidden="true"><p class="sh-t">DESIGN.md</p><p><span>Headlines</span><i class="sh-a">Aa</i></p><p><span>Corners</span><i class="sh-c"></i></p><p><span>Buttons</span><i class="sh-b">Shop</i></p><p><span>Colour</span><i class="sh-o"></i></p></div>
+    </div>
+    <div class="uses">
+      <div><h3>Works with the AI you use</h3><p>Claude Code, Codex and Cursor can read it from your project. In ChatGPT, paste it into the chat.</p></div>
+      <div><h3>Your taste, not one site's</h3><p>It holds what the sites you love have in common, with what to do and what to avoid.</p></div>
+      <div><h3>An open format</h3><p>DESIGN.md is an open format from Google Labs, so you're not locked in.</p></div>
+      <p class="get"><a class="btn" href="#try">Make my DESIGN.md</a></p>
+    </div>
+  </div>
 </section>
 
 <section id="install" class="wrap sec inst">
@@ -92,9 +111,9 @@
 </main>
 <footer>
   <div class="wrap f-top">
-    <div class="f-brand"><a class="logo" href="#top"><img src="icon.svg" alt="" width="32" height="32">Likeness</a><p>A Chrome extension that knows what looks like you.</p></div>
+    <div class="f-brand"><a class="logo" href="#top"><img src="icon.svg" alt="" width="32" height="32">Likeness</a><p>It knows what looks like you, and fixes what doesn't.</p></div>
     <nav aria-label="Footer">
-      <div><h2>Explore</h2><a href="#how">How it works</a><a href="#parts">The faces</a><a href="#try">Draw yours</a></div>
+      <div><h2>Explore</h2><a href="#how">How it works</a><a href="#parts">The faces</a><a href="#try">Draw yours</a><a href="#fix">Fix and proof</a><a href="#file">DESIGN.md</a></div>
       <div><h2>Get it</h2><a href="likeness.zip" download>Download</a><a href="#install" data-way="w-term">Terminal</a><a href="#install" data-way="w-ai">Claude and GPT</a><a href="https://github.com/tanishqpandey1997-sketch/likeness">GitHub</a></div>
       <div><h2>Made by</h2><a href="https://www.tanisqpandey.studio">Tanisq Pandey</a></div>
     </nav>

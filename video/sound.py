@@ -43,13 +43,13 @@ def riser(d): t = tt(d); u = t / d; return whoosh(d, 400, 5200, .97) * (u ** 1.5
 
 # ---------- the song: D major, 100 beats a minute ----------
 CH = {'D': ([50, 57, 61, 64, 66], 38, [74, 69, 66, 73, 76, 69, 73, 66]), 'B': ([47, 54, 57, 61, 66], 35, [74, 66, 69, 73, 78, 69, 73, 66]), 'G': ([43, 55, 59, 62, 66], 31, [74, 67, 71, 66, 78, 71, 74, 67]), 'A': ([45, 57, 59, 64, 69], 33, [76, 69, 71, 64, 73, 69, 76, 71])}
-PLAN = [(0, 'D'), (2.4, 'G'), (4.8, 'B'), (7.2, 'D'), (9.6, 'B'), (12, 'G'), (14.4, 'A'), (16.8, 'B'), (19.2, 'D'), (21.6, 'G'), (24, 'A'), (26.4, 'G'), (28.8, 'A'), (29.7, 'D')]
+PLAN = [(0, 'D'), (2.4, 'G'), (4.8, 'B'), (7.2, 'D'), (9.6, 'B'), (12, 'G'), (14.4, 'A'), (16.8, 'B'), (19.2, 'D'), (21.6, 'G'), (24, 'A'), (26.4, 'G'), (28.8, 'D'), (31.2, 'B'), (33.6, 'A'), (34.5, 'D')]
 at = lambda t: [c for s, c in PLAN if s <= t + 1e-6][-1]
 for i, (s, c) in enumerate(PLAN):
-    e = PLAN[i + 1][0] if i + 1 < len(PLAN) else END; put(music, pad(CH[c][0], e - s + .55), s, .034 if 4.8 <= s < 28.8 else .042, 0, .25)
-def groove(t): return 7.2 <= t < 14.99 or 19.2 <= t < 28.5
+    e = PLAN[i + 1][0] if i + 1 < len(PLAN) else END; put(music, pad(CH[c][0], e - s + .55), s, .034 if 4.8 <= s < 33.6 else .042, 0, .25)
+def groove(t): return 7.2 <= t < 14.99 or 19.2 <= t < 33.3
 step = 0
-while (t := step * BEAT / 2) < 29.7 - .01:
+while (t := step * BEAT / 2) < 34.5 - .01:
     c = CH[at(t)]; full, quiet = groove(t), t < 4.79 or 15 <= t < 19.19; beat = step % 2 == 0
     if not quiet or beat: put(music, mallet(c[2][step % 8], 1.1, .7 if full else .4), t, .15 if full else .12, .45 * (-1) ** step, .35)
     if full:
@@ -61,7 +61,7 @@ while (t := step * BEAT / 2) < 29.7 - .01:
     step += 1
 for k, m in enumerate([50, 57, 62, 66, 69, 73, 74, 78]): put(music, mallet(m, 3.2, .6), ev['word'] + k * .045, .15, (k - 3.5) / 6, .6)
 put(music, bass(38, 2.6), ev['word'], .22); put(music, kick(), ev['word'], .42)
-for k, m in enumerate([81, 78, 74]): put(music, mallet(m, 2, .3), 31.2 + k * .6, .07, .3 * (-1) ** k, .7)
+for k, m in enumerate([81, 78, 74]): put(music, mallet(m, 2, .3), 36 + k * .6, .07, .3 * (-1) ** k, .7)
 duck = np.ones(N)                                   # the pads breathe with the kick
 for s in range(0, int(END / BEAT)):
     if groove(s * BEAT): i = int(s * BEAT * SR); u = tt(.32); duck[i:i + len(u)] = np.minimum(duck[i:i + len(u)], 1 - .28 * np.exp(-9 * u))[:len(duck[i:i + len(u)])]
@@ -80,6 +80,14 @@ for i in range(4): put(fx, tick(1500 + 160 * i), ev[f'label{i}'], .1, [-.5, .5, 
 put(fx, whoosh(1.1, 250, 1900, .5), ev['pair'], .22, .4, .25); put(fx, whoosh(1.3, 200, 2300, .5), ev['open'], .25, -.15, .3); [put(fx, tick(1800 + 120 * i), ev['land'] + .3 + i * .12, .08, -.5 + .2 * i, .15) for i in range(4)]
 for i, m in enumerate([69, 73, 76, 81]):            # each fix climbs one step, and the last one closes the chord
     a = ev[f'fix{i}']; put(fx, whoosh(.5, 400, 2600, .4), a - .12, .14, -.3, .2); put(fx, thud(120), a + .24, .18, -.3, .1); put(fx, mallet(m, 1.4, .8), a + .3, .19, -.3, .5); put(fx, mallet(m + 12, 1.2, .3), a + .36, .07, .5, .6)
+# the button, the second look and the answer
+put(fx, whoosh(.7, 300, 1800, .5), ev['press'] - .8, .14, .5, .2); put(fx, tick(1300), ev['press'], .24, .5, .2); put(fx, thud(135), ev['press'] + .01, .3, .5, .15)
+for n in ('press', 'scan', 'match'): put(fx, whoosh(.45, 500, 3000, .5), ev[n] + (.08 if n == 'press' else -.12), .1, .5, .2)
+put(fx, whoosh(1.4, 500, 4200, .6), ev['scan'], .15, 0, .3); [put(fx, tick(1900 + 60 * i), ev['scan'] + .1 + i * .12, .06, -.6 + i * .12, .2) for i in range(9)]
+for k, m in enumerate([74, 78, 81, 86]): put(fx, mallet(m, 1.6, .6), ev['match'] + k * .05, .13, .4, .55)
+# the face turns into a file, and four habits land on it
+put(fx, whoosh(1.15, 220, 2300, .5), ev['doc'], .24, 0, .3)
+for i, m in enumerate([69, 73, 76, 78]): put(fx, pop(m, 5), ev['rows'] + .05 + i * .3, .15, .2, .3); put(fx, thud(118 + 8 * i), ev['rows'] + .14 + i * .3, .12, .2, .15); put(fx, tick(1700 + 120 * i), ev['rows'] + 1.15 + i * .15, .08, .5 * (-1) ** (i + 1), .25)
 put(fx, whoosh(1.1, 220, 1700, .55), ev['close'], .2, .1, .25); put(fx, whoosh(.85, 300, 2600, .8), ev['merge'] - .75, .24, 0, .2); put(fx, thud(78), ev['merge'], .42, 0, .3)
 put(fx, riser(.95), ev['logo'], .12, 0, .3); put(fx, whoosh(.95, 260, 2600, .5), ev['logo'], .24, 0, .3); [put(fx, tick(1500 + 70 * i), ev['word'] + .3 + i * .065, .05, -.3 + i * .1, .25) for i in range(8)]
 
@@ -102,5 +110,5 @@ pk = np.abs(mix).max(1); need = np.minimum(1, lim / np.maximum(pk, 1e-9)); from 
 mix *= uniform_filter1d(minimum_filter1d(need, 481), 241)[:, None]
 wavfile.write(sys.argv[2], SR, (mix * 32767).astype(np.int16))
 print(f'loudness {loud(mix):.1f} LUFS, peak {20 * np.log10(np.abs(mix).max()):.1f} dBFS, most limiting {20 * np.log10(need.min()):.1f} dB, music vs effects {20 * np.log10(music.std() / fx.std() / 1.6):.1f} dB')
-for a, b in [(0, 3), (3, 4.8), (4.8, 7.2), (7.2, 12), (12, 15), (15, 19.2), (19.2, 26.4), (26.4, 29.7), (29.7, END)]:
+for a, b in [(0, 3), (3, 4.8), (4.8, 7.2), (7.2, 12), (12, 15), (15, 19.2), (19.2, 26.4), (26.4, 28.8), (28.8, 33.6), (33.6, END)]:
     x = mix[int(a * SR):int(b * SR)]; S = np.abs(np.fft.rfft(x.mean(1))) ** 2; q = np.fft.rfftfreq(len(x), 1 / SR); tot = S.sum(); print(f'{a:>5}-{b:<5} {20 * np.log10(x.std()):6.1f} dB  low {S[q < 200].sum() / tot:.0%} mid {S[(q >= 200) & (q < 3000)].sum() / tot:.0%} high {S[q >= 3000].sum() / tot:.1%}')

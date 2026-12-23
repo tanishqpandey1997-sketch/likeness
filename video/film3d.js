@@ -5,8 +5,8 @@ const W = 1920, H = 1080, q = new URLSearchParams(location.search), Z = +(q.get(
 const cv = document.getElementById('c'); cv.width = W * Z; cv.height = H * Z; const c = cv.getContext('2d');
 
 /* ---------- every beat, in seconds. The music runs at 100 beats a minute, so everything lands on a multiple of 0.3 ---------- */
-const T = { page: [0, 1.5], fold: [3, 4.95], sketch: [6.6, 7.5], cards: [7.2, 8.7, 10.2], heart: .6, fly: [.98, 1.5], fill: 11.7, centre: [11.7, 12.9], labels: 12.9, pair: [15, 16.2], pins: 16.5, gap: .3, open: [18.6, 19.8], land: 19.5, fix: [20.4, 21.6, 22.8, 24], fixDur: .6, close: [25.2, 26.25], merge: [26.1, 27], logo: [28.8, 29.75], word: 29.7, end: 33.6 };
-const LINES = [[.6, 3.05, 'This page looks fine.'], [4.5, 6.7, 'But does it look like you?'], [7.2, 11.6, 'Show it what you love.'], [12.3, 15.1, 'This is your taste.'], [15.9, 18.6, 'See what doesn\'t match.'], [19.5, 25.1, 'Fix it, one by one.'], [26.7, 28.8, 'Now it looks like you.']];
+const T = { page: [0, 1.5], fold: [3, 4.95], sketch: [6.6, 7.5], cards: [7.2, 8.7, 10.2], heart: .6, fly: [.98, 1.5], fill: 11.7, centre: [11.7, 12.9], labels: 12.9, pair: [15, 16.2], pins: 16.5, gap: .3, open: [18.6, 19.8], land: 19.5, press: 20.4, fix: [20.85, 21.3, 21.75, 22.2], fixDur: .6, scan: [22.95, 24.15], match: 24.3, close: [25.2, 26.25], merge: [26.1, 27], doc: [28.8, 29.85], rows: 29.7, logo: [33.6, 34.55], word: 34.5, end: 38.4 };
+const LINES = [[.6, 3.05, 'This page looks fine.'], [4.5, 6.7, 'But does it look like you?'], [7.2, 11.6, 'Show it what you love.'], [12.3, 15.1, 'This is your taste.'], [15.9, 18.6, 'See what doesn\'t match.'], [19.5, 22.6, 'Fix it in one press.'], [22.95, 25.15, 'Then it checks itself.'], [26.7, 28.8, 'Now it looks like you.'], [29.7, 33.4, 'Give your taste to your AI.']];
 const INK = '#141821', TILE = '#b5dbff', SKIN = '#ffd9c6', PUR = '#7d3fdd', ORA = '#f0702a', BLUE = '#0069e0', WHITE = '#ffffff', PALE = '#e6d8ff', PEACH = '#ffd9c4', BTNO = '#c2470a';
 const SANS = 'Geist, sans-serif', SERIF = 'Charter, Georgia, serif', CY = 640, BIG = 2.12, PW = 1080, PH = 640;
 let st, scene;
@@ -130,6 +130,24 @@ function makeSite(d) {
   const heart = new THREE.Mesh(hg, new THREE.MeshPhysicalMaterial({ color: BLUE, roughness: .42, clearcoat: .45, clearcoatRoughness: .4 })); heart.castShadow = true; heart.position.set(292, -196, 46);
   const g = G(slab, word, S([-254, 42, 134, 50], d.a, 16), S([-254, 118, 244, 84], d.k, 12), S([10, 118, 244, 84], d.k, 12), heart); g.heart = heart; scene.add(g); return g;
 }
+// One pill that turns over for each step: the button, then the work, then the answer.
+const PILL = ['Fix this page', 'Fixing', 'Checking again', '4 of 4 match'], TURNS = [T.press + .1, T.scan[0] - .1, T.match - .1];
+function makePill() {
+  const body = new Solid(BLUE, { roughness: .3, clearcoat: .8 }), w = PILL.map(s => { const m = picture(340, 88, x => { x.fillStyle = '#fff'; x.font = `600 34px ${SANS}`; x.letterSpacing = '-.6px'; x.textAlign = 'center'; x.fillText(s, 170, 56); }); m.position.z = 15; return m; });
+  body.shape(rr(-170, -44, 340, 88, 44), -14, 28, 10); const g = G(body, ...w); g.words = w; g.body = body; scene.add(g); return g;
+}
+// The taste as a file. Each habit is a real little object on the sheet.
+function makeDoc() {
+  const slab = new Solid(WHITE, { roughness: .7 }); slab.shape(rr(-270, -315, 540, 630, 28), -13, 26, 7);
+  const text = (s, f, sz, co, wd = 420, h = 70) => { const m = picture(wd, h, x => { x.fillStyle = co; x.font = f; x.letterSpacing = -sz * .025 + 'px'; x.fillText(s, 0, h * .72); }); m.x0 = wd / 2; return m; }, S = (r, co, z = 24) => { const m = new Solid(co, { roughness: .35, clearcoat: .7 }); m.shape(rr(...r), 13, z, 4); return m; };
+  const head = text('DESIGN.md', `600 50px ${SANS}`, 50, '#0a0d12'); head.position.set(-220 + head.x0, 243, 14.5);
+  const line = new Solid('#dfe4ec'); line.shape(rr(-220, -195, 440, 4, 2), 12, 4, 1);
+  const aa = text('Aa', `400 76px ${SERIF}`, 76, '#0a0d12', 130, 96); aa.position.set(0, 0, 14.5);
+  const things = [aa, S([-52, -38, 104, 76, 2], PEACH), S([-65, -29, 130, 58, 2], BTNO), blob(34, ORA, { roughness: .25, clearcoat: .9 })]; things[3].position.z = 30;
+  const rows = ['Headlines', 'Corners', 'Buttons', 'Colour'].map((s, i) => { const l = text(s, `500 36px ${SANS}`, 36, '#3b4252', 220); l.position.set(-220 + l.x0, 0, 14.5); const holder = G(things[i]); holder.position.set(i ? 155 : 172, 0, 0); const r = G(l, holder); r.position.y = 122 - i * 112; r.label = l; r.thing = holder; r.pic = i ? null : aa; return r; });
+  const bar = new Solid(BLUE, { roughness: .25, clearcoat: .8 }); bar.shape(rr(-6, -PH / 2 - 26, 12, PH + 52, 6), 168, 14, 5);
+  const g = G(slab, head, line, ...rows); g.rows = rows; g.head = head; g.bar = bar; scene.add(g); return g;
+}
 function makePin(n) {
   const rim = new Solid(WHITE), core = new Solid(BLUE, { roughness: .25, clearcoat: .9 }), num = picture(60, 60, x => { x.fillStyle = '#fff'; x.font = `600 31px ${SANS}`; x.textAlign = 'center'; x.fillText(n, 30, 41); }, 5);
   rim.shape(rr(-29, -29, 58, 58, 29), -7, 9, 4); core.shape(rr(-24, -24, 48, 48, 24), -2, 11, 4); num.position.z = 10; const g = G(rim, core, num); scene.add(g); return g;
@@ -154,14 +172,14 @@ function words(str, t, t0, t1, { y = 190, size: s = 92, co = '#0a0d12', w = 500 
 const tag = (s, x, y, a, sz, al, co = '#0a0d12', w = 500) => { if (a < .004) return; c.save(); c.globalAlpha = a; c.font = `${w} ${sz}px ${SANS}`; c.letterSpacing = -sz * .02 + 'px'; c.textAlign = al; c.fillStyle = co; c.fillText(s, x, y); c.restore(); };
 
 const BG = { v: ['#f3e9ff', '#d3b4ff'], a: ['#e6f6ff', '#9ed8ff'], p: ['#fff0e7', '#ffbf9c'], s: ['#eff7ff', '#c4e1ff'] };
-const BK = [[0, 'v'], [6.6, 'v'], [7.7, 'a'], [11.7, 'a'], [12.9, 'p'], [15, 'p'], [16.2, 's'], [25.2, 's'], [27, 'p'], [28.8, 'p'], [29.9, 's'], [99, 's']];
+const BK = [[0, 'v'], [6.6, 'v'], [7.7, 'a'], [11.7, 'a'], [12.9, 'p'], [15, 'p'], [16.2, 's'], [25.2, 's'], [27, 'p'], [28.8, 'p'], [29.9, 'v'], [33.6, 'v'], [34.7, 's'], [99, 's']];
 function ground(t) { let i = 0; while (BK[i + 1][0] < t) i++; const k = soft(P(t, BK[i][0], BK[i + 1][0])), a = BG[BK[i][1]], b = BG[BK[i + 1][1]], lift = a === b ? 0 : Math.sin(Math.PI * k) * .7; ['a', 'b'].forEach((u, j) => st.bg.material.uniforms[u].value.copy(mix(mix(a[j], b[j], k), '#fdfcff', lift))); }
 
 /* ---------- where everything is at time t ---------- */
-let A, B, page, fold, sites, pins, logo;
-const blink = t => { let v = 0; for (const b of [5.7, 6.05, 14.1, 17.95, 27.75, 31.9]) v = Math.max(v, 1 - Math.abs(t - b) / .09); return cl(v); };
+let A, B, page, fold, sites, pins, logo, pill, doc;
+const blink = t => { let v = 0; for (const b of [5.7, 6.05, 14.1, 17.95, 27.75, 36.7]) v = Math.max(v, 1 - Math.abs(t - b) / .09); return cl(v); };
 function pose(t) {
-  for (const o of [A.g, B.g, page.g, fold.g, logo.g, ...sites, ...pins, ...logo.letters]) o.visible = false;
+  for (const o of [A.g, B.g, page.g, fold.g, logo.g, pill, doc, doc.bar, ...sites, ...pins, ...logo.letters]) o.visible = false;
   ground(t); st.wall.material.opacity = .2; const shut = blink(t), bob = Math.sin(t * 1.15); let cam = [Math.sin(t * .21 + .4) * 70, 40 + Math.cos(t * .17) * 26];
   if (t < T.fold[1]) {
     const yaw = key(t, [[0, -.62], [3, -.2], [4.95, .3]]), pitch = key(t, [[0, .5], [2.4, .12], [4.95, .02]]), k = out(P(t, ...T.page));
@@ -176,7 +194,7 @@ function pose(t) {
       s.position.set(L(L(-1500, -400, inn), to.x, k), L(540 - CY + (1 - inn) * 120, to.y, k) + Math.sin(k * Math.PI) * 170, L(20 + (1 - inn) * 500, to.z, k) + Math.sin(k * Math.PI) * 330);
       s.rotation.set(L((1 - inn) * -.5, .3, k), L(L(-1.5, .34 - u * .06, inn), .1 - Math.PI * 2, k), L((1 - inn) * .35, -.2, k)); s.scale.setScalar(L(1.1, .06, k)); const h = P(u, T.heart, T.heart + .55); size(s.heart, spring(h) * 1.25); s.heart.rotation.set(0, (1 - out(h)) * -4.2, -.12);
     });
-  } else if (t < T.logo[0]) {
+  } else if (t < T.doc[0]) {
     const inn = io(P(t, ...T.pair)), op = io(P(t, ...T.open)), cs = io(P(t, ...T.close)), mg = io(P(t, ...T.merge)), S2 = 1.86, fx = T.fix.map(a => soft(P(t, a, a + T.fixDur * .75))), hop = T.fix.map(f => Math.sin(Math.PI * P(t, f - .1, f + .6))), o = op * (1 - cs);
     let yx = L(L(L(0, -298, inn), -1500, op), -298, cs) * (1 - mg), px = L(L(1500, 298, inn), 604, o) * (1 - mg); const big = L(1, BIG / S2, mg), sl = P(t, 26.9, 27.5), slam = Math.sin(Math.PI * sl) * Math.exp(-2.5 * sl), ys = L(L(BIG * 1.03, S2, inn), S2, op) * big, ps = L(S2, 1.7, o) * big, after = mg * key(t, [[26.9, 0], [28.8, .16]]);
     const yA = .3 * (1 - mg) + after, yB = L(L(-1.9, -.3, inn), -.36, o) * (1 - mg) + after;
@@ -186,30 +204,44 @@ function pose(t) {
       const pop = i => t < T.close[0] ? spring(P(t, T.open[0] + .62 + i * .09, T.open[0] + 1.4 + i * .09)) : 1 - io(P(t, T.close[0] - .12 + i * .04, T.close[0] + .22 + i * .04)), z = 1.05, x0 = -305, hw = 120 * ps / z, hh = 140 * ps / z, cx = (px - x0) / z + PW / 2;
       page.set({ x: x0, z: L(-90, -10, o), s: z, yaw: .2 * o + Math.sin((t - 19.8) * .4) * .03 * o, pitch: .03, rect: [L(cx - hw, 0, o), L(PH / 2 - hh, 0, o), L(hw * 2, PW, o), L(hh * 2, PH, o), 28], tint: cl(o * 1.5), up: pop, serif: fx[0], r: L(44, 0, fx[1]), b: L(31, 0, fx[2]), hue: fx[3], hop });
     }
+    const pu = P(t, 19.65, 20.35), pd = io(P(t, T.close[0] - .1, T.close[0] + .4)); if (pu > 0 && pd < .999) {
+      const nT = TURNS.filter(a => t >= a + .2).length, spin = TURNS.reduce((v, a) => v + io(P(t, a, a + .5)), 0), tap = Math.sin(Math.PI * P(t, T.press - .16, T.press + .16)), glad = Math.sin(Math.PI * P(t, T.match, T.match + .5));
+      pill.visible = true; pill.position.set(604, -428 - (1 - out(pu)) * 260 - pd * 260, 70 - tap * 60 + glad * 90); pill.rotation.set(spin * -Math.PI * 2 + .04, -.12, 0); pill.scale.setScalar((1 - tap * .07 + glad * .08) * (1 - pd * .3)); pill.body.paint(mix(BLUE, '#0a7a52', soft(P(t, T.match, T.match + .3)))); pill.words.forEach((m, i) => { m.visible = i === nT; });
+    }
+    const sc = P(t, ...T.scan); if (sc > 0 && sc < 1) { const b = doc.bar; if (b.parent !== page.inner) page.inner.add(b); b.visible = true; b.position.x = L(-20, PW + 20, soft(sc)); b.position.y = -PH / 2; b.scale.y = Math.max(.01, Math.min(1, sc * 9, (1 - sc) * 9)); }
     const FP = [[120, 146, 64], [184, 66, 62], [156, 180, 72], [54, 250, 50]], PP = [[652, 216, 34], [364, 392, 34], [324, 325, 40], [1024, 392, 34]];
     if (t < T.close[0]) for (let i = 0; i < 4; i++) {
       const t0 = T.pins + i * T.gap - .1, ap = P(t, t0, t0 + .5), m = io(P(t, T.land - .55 + i * .12, T.land + .4 + i * .12)), off = io(P(t, T.fix[i] + .2, T.fix[i] + .6)), n = pins[i]; if (ap <= 0 || off >= .999) continue; const a = B.at(...FP[i]), b = o > .002 ? page.at(...PP[i]) : a;
       n.visible = true; n.position.lerpVectors(a, b, m); n.position.z += Math.sin(m * Math.PI) * 320 + (1 - out(ap)) * 420 + off * 200; n.position.y += Math.sin(m * Math.PI) * 120; n.rotation.set(0, L(yB, .2, m) + (1 - out(ap)) * -5 + m * Math.PI * 2 + off * 5, 0); n.scale.setScalar(Math.max(.004, spring(ap) * (1 - off) * L(1, 1.12, m) * (1 + .3 * Math.sin(Math.PI * P(t, T.fix[i] - .3, T.fix[i] + .05)))));
     }
-  } else { // half a turn: the face goes edge-on, and the logo comes round
+  } else if (t < T.logo[0]) { // half a turn: the face goes edge-on, and the file comes round
+    const k = io(P(t, ...T.doc)), turn = k * Math.PI, y = 540 - CY;
+    if (turn < Math.PI / 2) A.set({ y, z: Math.sin(turn) * 160, yaw: .16 + turn * (1 - .32 / Math.PI), pitch: .02 - bob * .02 * (1 - k), r: 0, m: 0, acc: ORA, sans: 0, serif: 1 });
+    else setDoc(t, 0, y, Math.sin(turn) * 160, 1, turn - Math.PI + key(t, [[29.4, 0], [33.6, .2]]));
+  } else { // and once more: the file turns into the logo
     const k = io(P(t, ...T.logo)), turn = k * Math.PI, y = L(540 - CY, 82, k), wd = io(P(t, T.word - .05, T.word + .85)), full = 176 + 42 + logo.width, x = L(0, -full / 2 + 88, wd);
-    if (turn < Math.PI / 2) A.set({ y, z: Math.sin(turn) * 120, s: BIG * L(1, .5, k), yaw: .16 + turn * (1 - .32 / Math.PI), r: 0, m: 0, acc: ORA, sans: 0, serif: 1 });
-    else { const g = logo.g; g.visible = true; g.position.set(x, y, Math.sin(turn) * 120); g.rotation.set(0, turn - Math.PI + Math.sin(P(t, 29.75, 31.2) * Math.PI) * .22, 0); g.scale.setScalar(L(280 * BIG * .75 / 128, 176 / 128, P(k, .5, 1))); for (const e of logo.eyes) e.scale.y = Math.max(.1, 1 - shut); }
+    if (turn < Math.PI / 2) setDoc(t, 0, y, Math.sin(turn) * 120, L(1, .5, k), .2 + turn * (1 - .4 / Math.PI));
+    else { const g = logo.g; g.visible = true; g.position.set(x, y, Math.sin(turn) * 120); g.rotation.set(0, turn - Math.PI + Math.sin(P(t, 34.55, 36) * Math.PI) * .22, 0); g.scale.setScalar(L(280 * BIG * .75 / 128, 176 / 128, P(k, .5, 1))); for (const e of logo.eyes) e.scale.y = Math.max(.1, 1 - shut); }
     logo.letters.forEach((m, i) => { const u = P(t, T.word + .12 + i * .065, T.word + .92 + i * .065); if (u <= 0) return; const s = spring(u); m.visible = true; const e = out(u), tx = x + 88 + 42 + m.x0; m.position.set(L(x - 40, tx, e), 22, L(-90, 0, e)); m.rotation.y = (1 - e) * -1.3; m.scale.setScalar(Math.max(.01, Math.min(1, u * 5))); });
-    const q0 = soft(P(t, 29.6, 31)); cam = [L(cam[0], -430 + (t - 29.6) * 95, q0), L(cam[1], 190, q0)]; st.wall.material.opacity = L(.2, .11, q0);
+    const q0 = soft(P(t, 34.4, 35.8)); cam = [L(cam[0], -430 + (t - 34.4) * 95, q0), L(cam[1], 190, q0)]; st.wall.material.opacity = L(.2, .11, q0);
   }
   return { cam };
+}
+function setDoc(t, x, y, z, s, yaw) {
+  doc.visible = true; doc.position.set(x, y, z); doc.rotation.set(.02, yaw, 0); doc.scale.setScalar(s);
+  doc.rows.forEach((r, i) => { const a = T.rows + i * .3, k = spring(P(t, a, a + .8)), o = out(P(t, a - .1, a + .5)); r.label.material.opacity = o; r.label.position.x = -220 + r.label.x0 - (1 - o) * 24; size(r.thing, k); r.thing.rotation.y = r.pic ? 0 : (1 - out(P(t, a, a + .9))) * -3.6; if (r.pic) r.pic.material.opacity = o; });
 }
 function render(t) {
   const im = st.shoot(t, pose, { n: TAKES }); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.drawImage(im, 0, 0, cv.width, cv.height); c.setTransform(Z, 0, 0, Z, 0, 0);
   for (const [a, b, s] of LINES) if (t > a && t < b + .3) words(s, t, a, b);
   [['Serif headlines', 'Your nose', -1, 530], ['Sharp corners', 'Your head', 1, 530], ['Square buttons', 'Your mouth', -1, 750], ['Orange', 'Your shirt', 1, 750]].forEach(([h, sub, side, y], i) => { const t0 = T.labels + i * .3 - .1, a = out(P(t, t0, t0 + .7)) * (1 - soft(P(t, T.pair[0] - .35, T.pair[0]))), x = W / 2 + side * (372 - (1 - a) * 40), al = side < 0 ? 'right' : 'left'; tag(h, x, y, a, 44, al); tag(sub, x, y + 44, a, 29, al, '#6a3f28', 400); });
   const la = soft(P(t, T.pair[1] - .35, T.pair[1] + .05)) * (1 - soft(P(t, T.open[0], T.open[0] + .25))); tag('You', W / 2 - 298, 976, la, 36, 'center'); tag('This page', W / 2 + 298, 976, la, 36, 'center');
-  words('Free for Chrome', t, 30.6, 99, { y: 700, size: 54, w: 400, co: '#3b4252' }); words('likeness-extension.vercel.app', t, 31.05, 99, { y: 800, size: 46, co: '#0058bd' });
+  ['Claude', 'ChatGPT', 'Codex', 'Cursor'].forEach((h, i) => { const t0 = T.rows + 1.1 + i * .15, a = out(P(t, t0, t0 + .7)) * (1 - soft(P(t, T.logo[0] - .3, T.logo[0]))), side = i % 2 ? 1 : -1; tag(h, W / 2 + side * (392 - (1 - a) * 50), i < 2 ? 560 : 760, a, 48, side < 0 ? 'right' : 'left'); });
+  words('Free for Chrome, your terminal and your AI', t, 35.4, 99, { y: 700, size: 50, w: 400, co: '#3b4252' }); words('likeness-extension.vercel.app', t, 35.85, 99, { y: 800, size: 46, co: '#0058bd' });
 }
-window.EVENTS = Object.entries({ page: .15, fold: T.fold[0], face: 4.8, sketch: T.sketch[0], fill: T.fill, taste: T.centre[1], pair: T.pair[0], open: T.open[0], land: T.land, close: T.close[0], merge: T.merge[1], logo: T.logo[0], logoLand: T.logo[1], word: T.word, end: T.end }).map(([name, t]) => ({ name, t })).concat(T.cards.flatMap((a, i) => [{ name: 'card' + i, t: a }, { name: 'heart' + i, t: a + T.heart + .06 }, { name: 'hit' + i, t: a + T.fly[1] }]), [0, 1, 2, 3].flatMap(i => [{ name: 'pin' + i, t: T.pins + i * T.gap }, { name: 'label' + i, t: T.labels + i * .3 }, { name: 'fix' + i, t: T.fix[i] }]));
+window.EVENTS = Object.entries({ page: .15, fold: T.fold[0], face: 4.8, sketch: T.sketch[0], fill: T.fill, taste: T.centre[1], pair: T.pair[0], open: T.open[0], land: T.land, press: T.press, scan: T.scan[0], match: T.match, doc: T.doc[0], rows: T.rows, close: T.close[0], merge: T.merge[1], logo: T.logo[0], logoLand: T.logo[1], word: T.word, end: T.end }).map(([name, t]) => ({ name, t })).concat(T.cards.flatMap((a, i) => [{ name: 'card' + i, t: a }, { name: 'heart' + i, t: a + T.heart + .06 }, { name: 'hit' + i, t: a + T.fly[1] }]), [0, 1, 2, 3].flatMap(i => [{ name: 'pin' + i, t: T.pins + i * T.gap }, { name: 'label' + i, t: T.labels + i * .3 }, { name: 'fix' + i, t: T.fix[i] }]));
 window.TOTAL = T.end; window.renderAt = render;
 window.ready = Promise.all(['400', '500', '600'].map(w => document.fonts.load(w + ' 40px Geist'))).then(() => {
-  st = new Studio(W, H, Z); scene = st.scene; A = new Face(); B = new Face(); page = new Page(); fold = new Fold(); sites = SITES.map(makeSite); pins = [1, 2, 3, 4].map(makePin); logo = makeLogo();
+  st = new Studio(W, H, Z); scene = st.scene; A = new Face(); B = new Face(); page = new Page(); fold = new Fold(); sites = SITES.map(makeSite); pins = [1, 2, 3, 4].map(makePin); logo = makeLogo(); pill = makePill(); doc = makeDoc();
   if (q.has('t')) render(+q.get('t')); else { const s = performance.now(); (function f(n) { render(Math.max(0, (n - s) / 1000) % T.end); requestAnimationFrame(f); })(s); } return true;
 });

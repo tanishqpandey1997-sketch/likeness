@@ -5,8 +5,9 @@ from scipy.io import wavfile
 from scipy.signal import resample_poly
 # start, latest end, speed, words
 LINES = [(.65, 2.95, .86, 'This page looks fine.'), (4.75, 6.75, .86, 'But does it look like you?'), (7.35, 11.75, .87, 'Show Likeness a few sites you love, and it learns your taste.'),
-         (12.45, 15.4, 1.04, 'Fonts, corners, colours: together, they make a face.'), (15.95, 19.1, .87, "Then see where a page doesn't match."), (19.9, 22.2, .85, 'Fix it, one by one.'),
-         (26.95, 28.9, .85, 'Now it looks like you.'), (30.1, 33.0, .84, 'Likeness. Free for Chrome.')]
+         (12.45, 15.4, 1.04, 'Fonts, corners, colours: together, they make a face.'), (15.95, 19.1, .87, "Then see where a page doesn't match."), (19.65, 22.3, .87, 'Fix it in one press.'), (23.0, 25.2, .9, 'Then it checks its own work.'),
+         (26.95, 28.9, .85, 'Now it looks like you.'), (29.7, 33.4, .9, 'Save your taste as a file, and give it to your AI.'),
+         (34.85, 38.1, .9, 'Likeness. Free for Chrome, your terminal, and your AI.')]
 if __name__ == '__main__':
     d = sys.argv[1]; v = sys.argv[2] if len(sys.argv) > 2 else 'af_heart'; os.makedirs(d, exist_ok=True); c = os.path.expanduser('~/.cache/kokoro/')
     k = Kokoro(c + 'kokoro-v1.0.onnx', c + 'voices-v1.0.bin'); meta = []
