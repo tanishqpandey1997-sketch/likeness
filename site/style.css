@@ -51,6 +51,9 @@ h1 { font-size: min(var(--h1), 14.2vw); line-height: 1; letter-spacing: var(--h1
 .go { display: block; width: 100%; height: 48px; margin: 16px 0 8px; border: 0; border-radius: 99px; background: #0069e0; color: #fff; font: 600 16px/1 var(--font-geist); } .go:hover { background: #005bc4; } .go.alt { background: #fff; color: #0a0d12; } .go.alt:hover { background: #cce7ff; }
 .live .issue small { display: none; }
 
+.film { position: relative; margin: 48px 0 72px; } .film video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; border-radius: var(--rc); background: #dff0ff; box-shadow: var(--lift); }
+.film button { position: absolute; left: 50%; top: 59%; width: clamp(56px, 7.4vw, 88px); aspect-ratio: 1; margin: 0; padding: 0; display: grid; place-items: center; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: #0069e0; color: #fff; } .film button:hover { background: #005bc4; } .film button svg { width: 42%; height: auto; } .film button[hidden] { display: none; }
+
 .anatomy { display: grid; grid-template-columns: 1fr 400px 1fr; gap: 24px; align-items: center; } .col { display: grid; gap: 8px; } .big-face { aspect-ratio: 240/280; border-radius: 32px; overflow: hidden; }
 .part { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 68px; padding: 10px 20px; border: 0; border-radius: 20px; background: transparent; text-align: left; } .part:hover, .part:focus-visible { background: var(--white); } #pa .part { text-align: right; } .part b { font-size: 20px; line-height: 26px; font-weight: 600; } .part span { font-size: 16px; line-height: 22px; color: var(--soft); }
 
