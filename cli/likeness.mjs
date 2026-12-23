@@ -11,6 +11,10 @@ const HELP = `Likeness ${version}: does this page look like you?
       --shot marks.png      Also save a picture with the problems marked.
       --prompt              Print only the fixes, ready to paste into an AI.
       --strict              Exit with code 1 if anything doesn't match.
+  likeness fix <page>       Write the CSS that makes a page look like you, and prove it.
+      --css                 Print only the CSS: likeness fix <page> --css > fix.css
+      --shot after.png      Also save a picture of the fixed page.
+  likeness design           Print your taste as a DESIGN.md: likeness design > DESIGN.md
   likeness taste            Show what I know about you.
   likeness brief            Print your taste as instructions for any AI.
   likeness forget <page>    Remove a page from your taste.
@@ -24,7 +28,7 @@ A page can be a website, localhost:3000 or an HTML file.
 const tty = process.stdout.isTTY && !process.env.NO_COLOR, b = s => tty ? `\x1b[1m${s}\x1b[0m` : s, dim = s => tty ? `\x1b[2m${s}\x1b[0m` : s, blue = s => tty ? `\x1b[34m${s}\x1b[0m` : s;
 
 try {
-  const { values: o, positionals: [cmd, arg, extra] } = parseArgs({ allowPositionals: true, options: { json: { type: 'boolean' }, prompt: { type: 'boolean' }, strict: { type: 'boolean' }, shot: { type: 'string' }, taste: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } } });
+  const { values: o, positionals: [cmd, arg, extra] } = parseArgs({ allowPositionals: true, options: { json: { type: 'boolean' }, prompt: { type: 'boolean' }, css: { type: 'boolean' }, strict: { type: 'boolean' }, shot: { type: 'string' }, taste: { type: 'string' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } } });
   if (o.version) { console.log(version); process.exit(); }
   if (!cmd || o.help || cmd === 'help') { console.log(HELP); process.exit(); }
   if (o.taste) process.env.LIKENESS_TASTE = o.taste;
@@ -34,6 +38,12 @@ try {
   else if (cmd === 'forget') { const s = C.forget(want('page')); print(s, () => `Removed ${s.url}\n${progress(s)}`); }
   else if (cmd === 'taste') { const s = C.summary(); print(s, () => s.habits.length ? [b('Your taste'), ...s.habits.map(h => `  ${h.habit.padEnd(34)} ${dim(h.off ? 'switched off' : h.seen)}`), '', dim(`${s.loved} loved, ${s.turnedDown} turned down`)].join('\n') : progress(s)); }
   else if (cmd === 'brief') process.stdout.write(C.brief());
+  else if (cmd === 'design') process.stdout.write(C.design());
+  else if (cmd === 'fix') {
+    const r = await C.fix(want('page'), { shot: o.shot });
+    if (o.css && !o.json) { process.stdout.write(r.css); if (!r.css) { console.error("There's nothing I can fix safely."); process.exitCode = 1; } }
+    else print(r, () => [b(r.verdict), dim(`${r.before} of ${r.wasTotal} habits matched before, ${r.after} of ${r.total} after`), ...(r.kept.length ? ['', b('Fixed and measured again'), ...r.kept.map(k => `  ${k.fix}${k.rest ? dim(` ${k.of - k.rest} of ${k.of} spots done.`) : ''}`)] : []), ...(r.left.length ? ['', b('Left for you'), ...r.left.flatMap(k => [`  ${k.fix}`, dim(`    ${k.why}`)])] : []), ...(r.wideOnly ? ['', 'On phones it would not fit, so the CSS only applies from 768px up.'] : []), ...(r.css ? ['', dim(`Get the CSS: likeness fix ${arg} --css > fix.css`)] : []), ...(o.shot && r.css ? [`Picture saved to ${o.shot}`] : [])].join('\n'));
+  }
   else if (cmd === 'check') {
     const r = await C.check(want('page'), { shot: o.shot });
     if (o.prompt && !o.json) process.stdout.write(r.fixes.length ? C.fixPrompt(r) : 'Nothing to fix.\n');

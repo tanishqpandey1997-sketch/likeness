@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s), view = $('#view'), note = $('#note'), foot = $('#foot');
 const L = globalThis.Likeness, F = globalThis.LikenessFace, { el, plural, upper, duo, evidence, issues } = globalThis.LikenessPanel, S = globalThis.LikenessSamples;
-let tab, sites = [], off = [], current = 'check', result = null, previewing = false, blocked = '', quiz = null;
+let tab, sites = [], off = [], current = 'check', result = null, fixed = null, blocked = '', quiz = null;
 
 const cleanUrl = u => { const x = new URL(u); return x.origin + x.pathname.replace(/\/$/, ''); };
 const sample = u => u.startsWith('sample:') ? S.list[+u.slice(7)] : null;
@@ -13,22 +13,25 @@ const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and 
 const pic = s => { const d = sample(s.url); return d ? S.draw(d) : s.shot ? el('img', { className: 'shot', src: s.shot, alt: '' }) : el('span', { className: 'shot' }); };
 
 async function inPage(func, ...args) {
-  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['engine.js', 'marks.js'] });
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['engine.js', 'marks.js', 'patch.js'] });
   const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func, args });
   return r.result;
 }
-const readPage = () => { LikenessMarks.clear(); return Likeness.measure().m; };
+const clearPage = () => { LikenessMarks.clear(); LikenessPatch.undo(); };
+const readPage = () => { LikenessMarks.clear(); LikenessPatch.undo(); return Likeness.measure().m; };
 function checkPage(t) {
-  LikenessMarks.clear();
+  LikenessMarks.clear(); LikenessPatch.undo();
   const { m, els } = Likeness.measure(); let no = 0;
   const rows = Likeness.compare(m, t).map(r => {
     if (r.ok) return { row: r, els: [] };
     const fix = Likeness.fixFor(r);
-    return { row: { ...r, no: ++no, fix: fix.text, canPreview: !!fix.css }, no, fix: fix.text, css: fix.css, els: Likeness.culprits(r, els) };
+    return { row: { ...r, no: ++no, fix: fix.text }, no, fix: fix.text, els: Likeness.culprits(r, els) };
   });
   const drawn = LikenessMarks.show(rows.filter(r => !r.row.ok), { bar: true });
   return rows.map(r => ({ ...r.row, places: drawn[r.no] || 0 }));
 }
+
+function fixPage(t, accent) { LikenessMarks.clear(); return LikenessPatch.fix(t, { accent }); }
 
 async function thumb() {
   try {
@@ -43,21 +46,21 @@ async function thumb() {
 
 /* ---------- remembering the last check, so closing the popup to look at the page loses nothing ---------- */
 const key = () => 'check:' + tab.id;
-const remember = () => chrome.storage.session.set({ [key()]: result && { url: tab.url, result, previewing } });
+const remember = () => chrome.storage.session.set({ [key()]: result && { url: tab.url, result, fixed } });
 async function recall() {
   const r = (await chrome.storage.session.get(key()))[key()]; if (!r || r.url !== tab.url) return;
   // The marks go away when the page reloads. Then the old answer may be wrong too.
-  const there = await inPage(() => !!document.getElementById('likeness-marks')).catch(() => false);
-  if (there) ({ result, previewing } = r); else chrome.storage.session.remove(key());
+  const there = await inPage(() => !!document.getElementById('likeness-marks') || LikenessPatch.active()).catch(() => false);
+  if (there) ({ result, fixed } = r); else chrome.storage.session.remove(key());
 }
-async function forget() { result = null; previewing = false; await remember(); }
+async function forget() { result = null; fixed = null; await remember(); }
 
 /* ---------- saving ---------- */
 function say(text, undo) {
   note.replaceChildren(text, ...(undo ? [' ', el('button', { className: 'text', textContent: 'Undo', onclick: undo })] : []));
 }
 async function change(next, text) {
-  const before = sites; sites = next; if (!blocked) { if (result) await inPage(() => LikenessMarks.clear()).catch(() => {}); await forget(); } await save();
+  const before = sites; sites = next; if (!blocked) { if (result) await inPage(clearPage).catch(() => {}); await forget(); } await save();
   draw(); say(text, async () => { sites = before; await save(); draw(); say('Undone.'); });
 }
 async function vote(kind) {
@@ -75,6 +78,8 @@ function syncFoot() {
   for (const k of ['love', 'hate']) $('#' + k).setAttribute('aria-pressed', String(!!s && s.kind === k));
   note.textContent = s ? 'This site is part of your taste.' : 'What do you think of this page?';
 }
+
+function file(name, text, type) { const href = URL.createObjectURL(new Blob([text], { type })); el('a', { href, download: name }).click(); setTimeout(() => URL.revokeObjectURL(href), 1000); }
 
 /* ---------- views ---------- */
 const solo = (known, bins = {}) => { const d = el('div', { className: 'solo' }); d.append(F.create(bins, { known, label: known < 3 ? 'Your portrait, not finished yet' : 'Your portrait, drawn from your taste' })); return d; };
@@ -109,27 +114,43 @@ function drawCheck() {
       el('button', { className: 'big', id: 'go', textContent: 'Check this page', onclick: runCheck }),
       ...(t.hates < 2 ? [el('p', { className: 'lead', style: 'margin-top:12px', textContent: 'Add 2 sites you dislike for a sharper answer.' })] : []));
   }
+  if (fixed) return drawFixed();
   const bad = result.filter(r => !r.ok), good = result.filter(r => r.ok);
   view.classList.add('done');
   view.append(el('h1', { id: 'verdict', tabIndex: -1, textContent: F.verdict(result) }),
     el('p', { className: 'lead', textContent: `${good.length} of ${plural(result.length, 'habit')} match${result.length === 1 ? 'es' : ''}.` + (result.length < 3 ? " That's too few to be sure. Teach me more." : '') }));
   if (bad.length) {
-    const can = bad.some(r => r.canPreview && r.places);
-    const pv = el('button', { className: 'big', id: 'preview', onclick: async () => { previewing = !previewing; await inPage(on => LikenessMarks.preview(on), previewing); show(); remember(); } });
-    const show = () => { pv.textContent = previewing ? 'Undo preview' : 'Preview fixes'; pv.setAttribute('aria-pressed', String(previewing)); }; show();
+    const pv = el('button', { className: 'big', id: 'fix', textContent: 'Fix this page', onclick: runFix });
     const cp = el('button', { className: 'big soft', id: 'copy', textContent: 'Copy for AI', onclick: async () => { await navigator.clipboard.writeText(prompt(bad)); cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy for AI', 1800); } });
-    const acts = el('div', { className: 'acts' }, ...(can ? [pv, cp] : [cp])); if (!can) acts.style.gridTemplateColumns = '1fr';
+    const acts = el('div', { className: 'acts' }, pv, cp);
     view.append(acts, issues(result, { point: d.point, onpick: n => inPage(n => LikenessMarks.focus(n), n) }));
   }
   if (good.length) view.append(el('h2', { textContent: 'Already you' }), el('p', { style: 'color:var(--color-graphite)', textContent: upper(list(good.map(r => r.say))) + '.' }));
-  view.append(el('button', { className: 'text mid', id: 'clear', textContent: bad.length ? 'Clear marks and start over' : 'Start over', onclick: async () => { await inPage(() => LikenessMarks.clear()); await forget(); draw(); } }));
+  view.append(el('button', { className: 'text mid', id: 'clear', textContent: bad.length ? 'Clear marks and start over' : 'Start over', onclick: async () => { await inPage(clearPage); await forget(); draw(); } }));
 }
 const prompt = bad => 'Change this page so it matches my design taste. Keep the content and layout logic the same.\n\n' + bad.map(r => `- ${r.fix} (${evidence(r)})`).join('\n');
 
 async function runCheck(e) {
-  e.target.disabled = true; e.target.textContent = 'Checking…'; previewing = false;
+  if (e) { e.target.disabled = true; e.target.textContent = 'Checking…'; } fixed = null;
   try { result = await inPage(checkPage, taste()); await remember(); } catch { blocked = 'The browser blocked it. Reload the page and try again.'; }
   draw(); $('#verdict')?.focus({ focusVisible: false });
+}
+
+async function runFix(e) {
+  e.target.disabled = true; e.target.textContent = 'Fixing…';
+  try { const t = taste(); fixed = await inPage(fixPage, t, LikenessDesign.tokens(used(), t).accent); await remember(); } catch { blocked = 'The browser blocked it. Reload the page and try again.'; }
+  draw(); $('#verdict')?.focus({ focusVisible: false });
+}
+// After fixing: what matched before, what matches now, and what still needs a person.
+function drawFixed() {
+  const t = taste(), d = view.querySelector('.duo'), n = fixed.kept.length, back = async () => { fixed = null; await runCheck(); };
+  const fresh = duo(label(tab.url)); let no = 0; fresh.set(F.ofTaste(used(), t), 3, fixed.rows.map(r => r.ok ? r : { ...r, no: ++no })); d.replaceWith(fresh.node); view.classList.add('done');
+  view.append(el('h1', { id: 'verdict', tabIndex: -1, textContent: n ? F.verdict(fixed.rows) : "I couldn't fix this safely" }), el('p', { className: 'lead', textContent: n ? `${fixed.before} of ${fixed.wasTotal} matched before. Now ${fixed.after} of ${fixed.total} do.` : 'Nothing was changed. These need a design decision.' }));
+  const copy = (id, cls, text, get) => { const b = el('button', { className: 'big ' + cls, id, textContent: text, onclick: async () => { await navigator.clipboard.writeText(get()); b.textContent = 'Copied'; setTimeout(() => b.textContent = text, 1800); } }); return b; };
+  const ai = copy('copy', n ? 'soft' : '', 'Copy for AI', () => prompt(result.filter(r => !r.ok)) + (fixed.css ? '\n\nThis CSS was tested on the live page. Move it into the source, where these styles belong:\n\n' + fixed.css : ''));
+  const acts = el('div', { className: 'acts' }, ...(n ? [copy('css', '', 'Copy CSS', () => fixed.css), ai] : [ai])); if (!n) acts.style.gridTemplateColumns = '1fr'; view.append(acts);
+  const rows = (title, l, sub) => l.length ? [el('h2', { textContent: title }), el('ul', { className: 'rows' }, ...l.map(x => el('li', {}, el('div', {}, el('b', { className: 'wrap', textContent: x.fix }), sub(x) ? el('small', { textContent: sub(x) }) : null))))] : [];
+  view.append(...rows('Fixed and measured again', fixed.kept, x => x.rest ? `${x.of - x.rest} of ${plural(x.of, 'spot')} done.` : ''), ...rows('Left for you', fixed.left, x => x.why), el('button', { className: 'text mid', id: 'undo', textContent: n ? 'Undo and show the marks' : 'Back to the marks', onclick: back }));
 }
 
 function drawTaste() {
@@ -139,6 +160,7 @@ function drawTaste() {
     el('ul', { className: 'rows' }, ...t.habits.map(h => { const sw = el('button', { className: 'switch', onclick: async () => { off = h.off ? off.filter(k => k !== h.key) : [...off, h.key]; const saved = Promise.all([forget(), save()]), y = view.scrollTop; draw(); view.scrollTop = y; view.querySelector(`[data-key="${h.key}"]`)?.focus(); await saved; } }, el('i'));
       sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(!h.off)); sw.setAttribute('aria-label', h.title); sw.dataset.key = h.key;
       return el('li', { className: h.off ? 'off' : '' }, el('div', {}, el('b', { textContent: h.title }), el('small', { textContent: h.off ? 'Switched off' : h.avoid ? `On ${h.hate.n} of ${h.hate.of} you turned down` : `On ${h.love.n} of ${h.love.of} you love` })), sw); })));
+  if (t.ready) view.append(el('button', { className: 'big', id: 'design', textContent: 'Save as DESIGN.md', onclick: () => { file('DESIGN.md', LikenessDesign.md(used(), t), 'text/markdown'); say('Saved. Put it in your project and your AI will follow it.'); } }));
   if (t.blurred.length) view.append(el('h2', { textContent: "What I'm ignoring" }), el('p', { style: 'color:var(--color-graphite)', textContent: `Sites you turned down do these just as often: ${list(t.blurred.map(b => b.say))}.` }));
 }
 
@@ -151,8 +173,7 @@ function drawSaved() {
       el('button', { className: 'text', textContent: 'Remove', ariaLabel: 'Remove ' + label(x.url), onclick: () => change(sites.filter(y => y !== x), 'Removed.') })))));
   }
   view.append(el('button', { className: 'text mid', id: 'export', textContent: 'Save my taste as a file', onclick: () => {
-    const data = { version: 1, sites: sites.map(({ url, kind, m, at }) => ({ url, kind, m, at })), off }, href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
-    el('a', { href, download: 'likeness-taste.json' }).click(); setTimeout(() => URL.revokeObjectURL(href), 1000); say('Saved. Use it in the terminal with: likeness import');
+    file('likeness-taste.json', JSON.stringify({ version: 1, sites: sites.map(({ url, kind, m, at }) => ({ url, kind, m, at })), off }, null, 1), 'application/json'); say('Saved. Use it in the terminal with: likeness import');
   } }));
 }
 

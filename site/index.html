@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Likeness: does this look like you?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A Chrome extension that draws your design taste as a portrait, then shows where the page you're building stops looking like you.">
+<meta name="description" content="A Chrome extension that draws your design taste as a portrait, then fixes the page you're building to match it.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="face.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="style.css">
@@ -18,7 +18,7 @@
 <main id="top">
 <section class="hero wrap">
   <h1>Does this look like you?</h1>
-  <p class="lead">Likeness learns your design taste, then shows you where a page stops looking like you.</p>
+  <p class="lead">Likeness learns your taste from sites you love, then fixes any page to match it.</p>
   <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a><a class="btn soft" href="#try">Draw my portrait</a></p>
   <p class="also">Also works in <a href="#install" data-way="w-term">your terminal</a> and <a href="#install" data-way="w-ai">Claude and GPT</a></p>
 </section>
@@ -44,7 +44,7 @@
   <ol class="steps">
     <li><div class="tile t-aqua" id="s1" aria-hidden="true"></div><h3>Teach it your taste</h3><p>Say yes to sites you love and no to the ones you don't.</p></li>
     <li><div class="tile t-violet" id="s2" aria-hidden="true"></div><h3>Check any page</h3><p>You get a face and the page gets a face. If they match, it looks like you.</p></li>
-    <li><div class="tile t-peach" aria-hidden="true"><div class="fix"><p>Set button corners to 0px.</p><p>Set box corners to 0px.</p><p>Swap the purple for orange.</p></div></div><h3>Fix what's off</h3><p>See the exact spots, or copy every fix for your AI tool.</p></li>
+    <li><div class="tile t-peach" aria-hidden="true"><div class="fix"><p>Set button corners to 0px.</p><p>Set box corners to 0px.</p><p>Swap the purple for orange.</p></div></div><h3>Fix it in one press</h3><p>It writes the CSS, measures the page again and keeps only what worked.</p></li>
   </ol>
 </section>
 
@@ -67,7 +67,7 @@
     <figure><img src="img/green.jpg" width="1600" height="1000" loading="lazy" alt="First draft: a dark page with a green headline and button, outlined by Likeness."><figcaption><b>Mostly you</b>First draft. It caught the green.</figcaption></figure>
     <figure><img src="img/final.jpg" width="1600" height="1000" loading="lazy" alt="Final version: the same page with a white and amber headline, with no marks."><figcaption><b>This looks like you</b>Final version. All 4 habits match.</figcaption></figure>
   </div>
-  <p class="dim">It finds clear habits. It can't predict whether you'll love a site.</p>
+  <p class="dim">We also pressed Fix on 10 well-known sites, using one strict test taste. Matching habits went from 59 to 94 of 110. It finds clear habits. It can't predict whether you'll love a site.</p>
 </section>
 
 <section id="install" class="wrap sec inst">
@@ -79,12 +79,12 @@
       <p class="cta"><a class="btn" href="likeness.zip" download>Download for Chrome</a></p>
     </div>
     <div role="tabpanel" id="p-term" aria-labelledby="w-term" hidden>
-      <ol><li><b>Install it</b><div class="cmd"><code>npm install -g github:tanishqpandey1997-sketch/likeness</code><button type="button" aria-label="Copy the install command">Copy</button></div></li><li><b>Teach it 3 sites you love</b><div class="cmd"><code>likeness love https://stripe.com</code><button type="button" aria-label="Copy the teach command">Copy</button></div></li><li><b>Check any page</b><div class="cmd"><code>likeness check localhost:3000</code><button type="button" aria-label="Copy the check command">Copy</button></div></li></ol>
+      <ol><li><b>Install it</b><div class="cmd"><code>npm install -g github:tanishqpandey1997-sketch/likeness</code><button type="button" aria-label="Copy the install command">Copy</button></div></li><li><b>Teach it 3 sites you love</b><div class="cmd"><code>likeness love https://stripe.com</code><button type="button" aria-label="Copy the teach command">Copy</button></div></li><li><b>Fix any page</b><div class="cmd"><code>likeness fix localhost:3000</code><button type="button" aria-label="Copy the fix command">Copy</button></div></li></ol>
       <p class="need">You need Node 22 or newer, and Chrome.</p>
     </div>
     <div role="tabpanel" id="p-ai" aria-labelledby="w-ai" hidden>
-      <ol><li><b>Claude Code</b><div class="cmd"><code>claude mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Claude Code command">Copy</button></div></li><li><b>Codex, by OpenAI</b><div class="cmd"><code>codex mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Codex command">Copy</button></div></li><li><b>ChatGPT</b><div class="cmd"><code>likeness brief</code><button type="button" aria-label="Copy the ChatGPT command">Copy</button></div>Paste the result into your chat.</li></ol>
-      <p class="need">Teach it your taste in the terminal first. Then ask: "Make me a landing page in my taste, and check it with Likeness."</p>
+      <ol><li><b>Claude Code</b><div class="cmd"><code>claude mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Claude Code command">Copy</button></div></li><li><b>Codex, by OpenAI</b><div class="cmd"><code>codex mcp add likeness -- npx -y github:tanishqpandey1997-sketch/likeness mcp</code><button type="button" aria-label="Copy the Codex command">Copy</button></div></li><li><b>ChatGPT and others</b><div class="cmd"><code>likeness design</code><button type="button" aria-label="Copy the ChatGPT command">Copy</button></div>Prints a DESIGN.md. Paste it into your chat or save it in your project.</li></ol>
+      <p class="need">Teach it your taste in the terminal first. Then ask: "Make me a landing page in my taste, and fix it with Likeness."</p>
     </div>
     <p class="sr" id="copied" role="status"></p>
   </div>
@@ -99,8 +99,8 @@
       <div><h2>Made by</h2><a href="https://www.tanisqpandey.studio">Tanisq Pandey</a></div>
     </nav>
   </div>
-  <p class="wrap f-end"><span>Free, version 0.3. Not in the Chrome Web Store yet.</span><span>No account. Your picks stay in your browser.</span></p>
+  <p class="wrap f-end"><span>Free, version 0.4. Not in the Chrome Web Store yet.</span><span>No account. Your picks stay in your browser.</span></p>
 </footer>
-<script src="film.js"></script><script src="install.js"></script><script src="engine.js"></script><script src="marks.js"></script><script src="face.js"></script><script src="panel.js"></script><script src="samples.js"></script><script src="demo.js"></script>
+<script src="film.js"></script><script src="install.js"></script><script src="engine.js"></script><script src="design.js"></script><script src="marks.js"></script><script src="face.js"></script><script src="panel.js"></script><script src="samples.js"></script><script src="demo.js"></script>
 </body>
 </html>

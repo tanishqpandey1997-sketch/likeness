@@ -48,6 +48,6 @@ export async function openPage(address, { width = 1440, height = 900 } = {}) {
     for (let i = 0; i < 200 && !loaded; i++) await wait(100);
     if (status >= 400) throw new Error(`${url} answered with an error (${status}).`);
     await run('Promise.race([document.fonts.ready.then(() => 1), new Promise(r => setTimeout(r, 4000))])'); await wait(1200); // let entrance animations finish
-    return { url, run, close, shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64') };
+    return { url, run, close, size: async (width, height) => { await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await wait(300); }, shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64') };
   } catch (e) { await close(); throw e; }
 }

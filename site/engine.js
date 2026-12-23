@@ -7,6 +7,7 @@
     if (!str || str === 'transparent') return [0, 0, 0, 0];
     if (colourCache.has(str)) return colourCache.get(str);
     let out;
+    if (/^#[0-9a-f]{6}$/i.test(str)) return [1, 3, 5].map(i => parseInt(str.slice(i, i + 2), 16)).concat(1);
     const m = str.match(/^rgba?\(([^)]+)\)$/);
     if (m) {
       const p = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat);
@@ -40,6 +41,11 @@
     return HUES.find(x => h <= x[1])[0];
   }
   const COLOUR_RE = /(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)|#[0-9a-f]{3,8}/gi;
+
+  const over = (c, b) => c[3] >= 1 ? c : [0, 1, 2].map(i => c[i] * c[3] + b[i] * (1 - c[3])).concat(1);
+  const hex = c => '#' + c.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const lum = c => [.2126, .7152, .0722].reduce((s, k, i) => { const v = c[i] / 255; return s + k * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0);
+  const contrast = (a, b) => { const x = lum(over(a, b)), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
   /* ---------- helpers ---------- */
   const px = v => parseFloat(v) || 0;
@@ -162,7 +168,8 @@
       if (own) {
         const size = px(cs.fontSize), n = own.length;
         chars += n;
-        texts.push({ el, n, size, weight: px(cs.fontWeight), family: cs.fontFamily, align: cs.textAlign });
+        const on = opaque.get(el);
+        texts.push({ el, n, size, weight: px(cs.fontWeight), family: cs.fontFamily, align: cs.textAlign, col: rgba(cs.color), bg: on.bg, on: on.el, lead: px(cs.lineHeight) / size || null, track: px(cs.letterSpacing) / size });
         const hue = hueOf(rgba(cs.color));
         if (hue) { add(hueText, hue, n); note(hue, el, 'text'); }
         if (size <= 16 && n >= 3) {
@@ -194,7 +201,13 @@
     const heads = headSize ? texts.filter(t => t.size >= Math.max(24, headSize * 0.7)) : [];
     const by = {}, kinds = {}, weights = {}; let centred = 0, headChars = 0;
     for (const t of heads) { add(by, familyName(t.family), t.n); add(kinds, familyKind(t.family), t.n); add(weights, t.weight, t.n); headChars += t.n; if (t.align === 'center') centred += t.n; }
-    const bodies = {}; for (const t of texts) if (t.size < 22) add(bodies, familyName(t.family), t.n);
+    const bodies = {}, bodySizes = {}; for (const t of texts) if (t.size < 22) { add(bodies, familyName(t.family), t.n); if (t.size >= 13) add(bodySizes, t.size, t.n); }
+
+    // The exact colours behind the look: the ground, the text on it, and the strongest button or text colour.
+    const ground = [...net].sort((a, b) => b[1] - a[1])[0][0].bg, inks = {}, accents = {};
+    for (const t of texts) { const c = hex(over(t.col, t.bg)); if (String(t.bg) === String(ground)) add(inks, c, t.n); if (hueOf(t.col)) add(accents, c, Math.min(t.n, 40) / 40); }
+    for (const b of buttons) { const c = rgba(getComputedStyle(b.el).backgroundColor); if (hueOf(c)) add(accents, hex(c), 10); }
+    const lead = heads.find(t => t.size === headSize), read = texts.filter(t => t.size === +top(bodySizes) && t.lead).sort((a, b) => b.n - a.n)[0];
 
     const hues = [...new Set([...Object.keys(hueArea), ...Object.keys(hueText), ...Object.keys(hueEls)])].filter(k =>
       (hueArea[k] || 0) / total > 0.004 || (hueText[k] || 0) / Math.max(1, chars) > 0.015 || (hueEls[k] || []).some(x => x.where === 'button' || x.where === 'gradient'));
@@ -215,6 +228,8 @@
         space: chars > 200 ? chars / (total / 1e5) : null,
         caps: smallBits >= 8 ? capsBits / smallBits : null,
         hues,
+        pal: { bg: hex(ground), ink: top(inks), accent: top(accents) },
+        headLead: lead?.lead ?? null, headTrack: lead?.track ?? null, bodySize: +top(bodySizes) || null, bodyLead: read?.lead ?? null,
         thin: texts.length < 14 && cards.length < 2
       },
       els: { cards, buttons, heads, gradients, hueEls, texts }
@@ -337,5 +352,5 @@
     return [...out].filter(e => e !== document.body && e !== document.documentElement);
   }
 
-  globalThis.Likeness = { measure, learn, compare, culprits, fixFor, T, binOf, NEED };
+  globalThis.Likeness = { measure, learn, compare, culprits, fixFor, T, binOf, NEED, colour: { rgba, oklch, hueOf, hex, contrast, COLOUR_RE } };
 })();

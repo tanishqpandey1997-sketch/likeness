@@ -34,3 +34,4 @@ footer { background: #fff; padding: 12px 16px; border-radius: 24px 24px 0 0; box
 #love[aria-pressed=true] { background: var(--color-iris-blue); color: #fff; } #love[aria-pressed=true] svg { fill: #fff; } #hate[aria-pressed=true] { background: var(--color-charcoal); color: #fff; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .done .pin circle { r: 23px; } .done .pin text { font-size: 28px; transform: translateY(4px); }
+.rows b.wrap { white-space: normal; } .rows li:has(b.wrap) { min-height: 48px; }

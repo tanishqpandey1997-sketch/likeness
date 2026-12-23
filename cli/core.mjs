@@ -3,9 +3,10 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import '../engine.js';
+import '../design.js';
 import { openPage, toUrl } from './browser.mjs';
 
-const L = globalThis.Likeness, src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const L = globalThis.Likeness, D = globalThis.LikenessDesign, src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 export const tasteFile = () => process.env.LIKENESS_TASTE || join(homedir(), '.likeness', 'taste.json');
 const isSample = s => s.url.startsWith('sample:');
 export const cleanUrl = u => { const x = new URL(toUrl(u)); return x.protocol === 'file:' ? x.href.split(/[?#]/)[0] : x.origin + x.pathname.replace(/\/$/, ''); };
@@ -56,6 +57,26 @@ export async function check(address, { file, shot } = {}) {
     return { url: p.url, verdict: verdict(good.length, r.rows.length), matched: good.length, total: r.rows.length, fixes: r.rows.filter(x => !x.ok).map(x => ({ no: x.no, found: x.found, fix: x.fix, why: x.avoid ? `Seen on ${x.hate.n} of ${x.hate.of} you turned down` : `${x.habit} on ${x.love.n} of ${x.love.of} you love`, count: x.count, places: x.places })), matches: good.map(x => x.habit) };
   } finally { await p.close(); }
 }
+
+// Fix the page, prove it, and hand back the CSS. The page itself is never changed: the CSS is yours to use.
+export async function fix(address, { file, shot } = {}) {
+  const d = load(file), t = learn(d); need(t); const p = await openPage(address);
+  try {
+    await p.run(src('engine.js') + ';' + src('patch.js') + ';1'); if (await p.run('Likeness.measure().m.thin')) throw new Error('This page looks empty, so I have nothing to fix.');
+    const wide = 'document.documentElement.scrollWidth - document.documentElement.clientWidth';
+    const r = await p.run(`LikenessPatch.fix(${JSON.stringify(t)}, { accent: ${JSON.stringify(D.tokens(used(d.sites), t).accent)} })`);
+    if (!r.wasTotal) throw new Error("I couldn't compare this page with any of your habits.");
+    if (r.css) {
+      if (shot) { await p.run('new Promise(r => setTimeout(r, 400))'); writeFileSync(shot, await p.shot()); }
+      // The fixes were measured at desktop width. If they overflow a phone, they stay on wide screens.
+      await p.size(390, 844); const after = await p.run(wide); await p.run('LikenessPatch.undo()'); if (after > await p.run(wide) + 2) { r.css = `@media (min-width: 768px) {\n${r.css}}\n`; r.wideOnly = true; }
+    }
+    const { rows, ...rest } = r; return { url: p.url, verdict: verdict(r.after, r.total), ...rest };
+  } finally { await p.close(); }
+}
+
+// Your taste as a DESIGN.md, the file coding agents read before they design.
+export function design(d = load()) { const t = learn(d); need(t); return D.md(used(d.sites), t); }
 
 // Your taste as plain words, for any AI you can paste into.
 export function brief(d = load()) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Likeness",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Learns your design taste from sites you love and hate, then shows where the page you are building stops looking like you.",
   "minimum_chrome_version": "111",
   "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],

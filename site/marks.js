@@ -1,7 +1,7 @@
 /* Draws numbered marks on the page being checked. Lives in a shadow root so site styles can't touch it. */
 (() => {
   if (globalThis.LikenessMarks) return;
-  let host, layer, groups = [], undo = [], raf = 0, cursor = {}, flat = [], at = -1, say = null;
+  let host, layer, groups = [], raf = 0, cursor = {}, flat = [], at = -1, say = null;
   const CSS = `
     :host{all:initial}
     .box{position:absolute;box-sizing:border-box;border:2px solid #0069e0;border-radius:4px;box-shadow:0 0 0 1px #fff;pointer-events:none}
@@ -25,9 +25,8 @@
     }
   }
   const queue = () => { raf = raf || requestAnimationFrame(place); };
-  function restore() { for (const [el, prop, v, pr] of undo.reverse()) v ? el.style.setProperty(prop, v, pr) : el.style.removeProperty(prop); undo = []; }
   function clear() {
-    restore(); removeEventListener('scroll', queue, true); removeEventListener('resize', queue);
+    removeEventListener('scroll', queue, true); removeEventListener('resize', queue);
     removeEventListener('keydown', esc, true); host?.remove(); host = null; groups = []; cursor = {}; flat = []; at = -1; say = null;
   }
   const esc = e => { if (e.key === 'Escape') clear(); };
@@ -78,15 +77,5 @@
     const mine = flat.filter(x => x.g.no === no); if (!mine.length) return false;
     const i = cursor[no] = ((cursor[no] ?? -1) + 1) % mine.length; go(mine[i]); return true;
   }
-  function preview(on) {
-    restore();
-    if (on) for (const g of groups) if (g.css) for (const el of g.els) for (const [k, v] of Object.entries(g.css)) {
-      const p = k.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
-      for (const t of p === 'font-weight' || p === 'text-align' || p === 'text-transform' ? [el, ...el.querySelectorAll('*')] : [el]) {
-        undo.push([t, p, t.style.getPropertyValue(p), t.style.getPropertyPriority(p)]); t.style.setProperty(p, v, 'important');
-      }
-    }
-    queue(); setTimeout(queue, 400);
-  }
-  globalThis.LikenessMarks = { show, clear, focus, preview };
+  globalThis.LikenessMarks = { show, clear, focus };
 })();
